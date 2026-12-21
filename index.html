@@ -155,7 +155,14 @@ input[type=range]{accent-color:#b477ff}
    <button class="primary" onclick="startAceStepSong()">♫ Beste ve şarkı sözlerini oluştur</button>
   </div>
   <div class="small" id="aceStepStatus" role="status" aria-live="polite">Yerel Beste Atölyesi hazır.</div><div id="sanGeneratedSong" style="margin-top:12px"></div>
-
+ </div>
+ <div class="card" style="margin-top:14px;border:1px solid var(--line)">
+  <div class="eyebrow">AI MUSIC ENGINE · CLOUD</div><h3 style="margin:6px 0">Gerçek AI şarkı üretimi</h3>
+  <p class="small">Sözlerini ve seçtiğin ayarları kullanarak iki ayrı vokalli veya enstrümantal şarkı üretir. Üretim sağlayıcısının API kredisi kullanılır.</p>
+  <div class="field"><label for="musicAiModel">Üretim motoru</label><select id="musicAiModel"><option value="v7" selected>MusicGPT v7 · yüksek kalite</option><option value="v7-pro">MusicGPT v7 Pro · gerçek zamanlı</option><option value="v6">MusicGPT v6 · hızlı</option><option value="v6-pro">MusicGPT v6 Pro · gerçek zamanlı</option></select></div>
+  <div class="field"><label for="musicAiNegative">İstenmeyen sesler (isteğe bağlı)</label><input id="musicAiNegative" maxlength="300" placeholder="Örn. bozuk vokal, aşırı distortion, gürültü"></div>
+  <div class="row"><button class="primary" id="musicAiGenerateBtn" onclick="generateMusicAI()">♫ Gerçek şarkı üret</button><button class="secondary" id="musicAiCheckBtn" onclick="checkMusicAI()">Bağlantıyı kontrol et</button></div>
+  <div class="small" id="musicAiStatus" role="status" aria-live="polite">API bağlantısı kurulumu bekleniyor.</div><div id="musicAiResults" style="display:grid;gap:12px;margin-top:12px"></div>
  </div>
  
  <button class="primary" onclick="buildSongPack()">♫ Şarkı üretim dosyasını oluştur</button>
@@ -794,6 +801,55 @@ Create an original ${f.genre} song in ${f.language}, ${f.tempo.toLowerCase()}, w
 
 ÜRETİM DURUMU
 Bu dosya söz/beste/aranje taslağıdır. Henüz ses dosyası veya gerçek AI müzik çıktısı üretmez.`;currentSongPack={id:makeId(),text:out,inputs:f};document.getElementById('songOutput').textContent=out;document.getElementById('songStatus').textContent='Hazır · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});toast('Şarkı üretim dosyası hazır')}
+let musicAiPollTimer=null;
+async function checkMusicAI(){
+ const status=document.getElementById('musicAiStatus'),btn=document.getElementById('musicAiCheckBtn');if(btn)btn.disabled=true;
+ if(status)status.textContent='Müzik motoru kontrol ediliyor…';
+ try{const r=await fetch('/api/music?action=health',{cache:'no-store'}),d=await r.json();if(!r.ok||!d.configured)throw new Error(d.message||'API bağlantısı yapılandırılmamış.');if(status)status.textContent='Bağlandı · '+d.provider+' · '+d.models.join(', ');return true}
+ catch(e){if(status)status.textContent=e.message||'Bağlantı kurulamadı.';return false}
+ finally{if(btn)btn.disabled=false}
+}
+function musicAiPrompt(f){
+ return 'Create a complete original '+f.genre+' song in '+f.language+'. Emotional direction: '+f.mood+'. Tempo: '+f.tempo+'. Vocal: '+f.vocal+'; delivery: '+f.vocalStyle+'. Target duration: '+f.duration+'. Structure: '+f.structure+'. Production: '+f.mix+'. Key/scale: '+f.tonality+' '+f.scale+'. Meter: '+f.meter+'. Melodic character: '+f.melodyStyle+'. Groove: '+f.groove+'. Arrangement density: '+f.density+'. Instruments: '+f.instruments+'. Memorable original melody, natural phrasing, balanced professional mix, dynamic development and satisfying ending.';
+}
+async function generateMusicAI(){
+ const btn=document.getElementById('musicAiGenerateBtn'),status=document.getElementById('musicAiStatus'),results=document.getElementById('musicAiResults');
+ const f=songInputs(),lyrics=(document.getElementById('songLyrics')?.value||'').trim(),instrumental=f.vocal==='Enstrümantal, vokalsiz';
+ if(!instrumental&&!lyrics){toast('Vokalli üretim için önce şarkı sözlerini yaz.');document.getElementById('songLyrics')?.focus();return}
+ if(btn){btn.disabled=true;btn.textContent='♫ Üretim başlatılıyor…'}if(results)results.replaceChildren();if(status)status.textContent='İstek güvenli sunucuya gönderiliyor…';
+ try{
+  const payload={title:f.name,prompt:musicAiPrompt(f),music_style:f.genre+'; '+f.mood+'; '+f.mix+'; '+f.instruments,lyrics,make_instrumental:instrumental,gender:f.vocal.includes('Kadın')?'female':f.vocal.includes('Erkek')?'male':'neutral',model:document.getElementById('musicAiModel').value};
+  const r=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.success||!d.task_id)throw new Error(d.message||d.error_code||'Üretim başlatılamadı.');
+  if(status)status.textContent='Üretim kuyruğa alındı. İki versiyon hazırlanıyor…';await pollMusicAI(d.task_id);
+ }catch(e){if(status)status.textContent=e.message||'AI müzik üretimi başlatılamadı.';toast('AI müzik üretimi başlatılamadı')}
+ finally{if(btn){btn.disabled=false;btn.textContent='♫ Gerçek şarkı üret'}}
+}
+async function pollMusicAI(taskId){
+ const status=document.getElementById('musicAiStatus'),results=document.getElementById('musicAiResults'),deadline=Date.now()+300000;
+ while(Date.now()<deadline){
+  await new Promise(resolve=>setTimeout(resolve,9000));
+  const r=await fetch('/api/music?task_id='+encodeURIComponent(taskId),{cache:'no-store'}),d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.message||'Üretim durumu alınamadı.');
+  const x=d.conversion||d,state=String(x.status||'').toUpperCase();
+  if(['COMPLETED','COMPLETE','SUCCESS'].includes(state)){if(status)status.textContent='Şarkılar hazır. İki versiyonu dinleyebilirsin.';renderMusicAIResults(x,results);return}
+  if(['FAILED','ERROR'].includes(state))throw new Error(x.message||'Üretim tamamlanamadı.');
+  if(status)status.textContent='Şarkı hazırlanıyor… '+(x.message||'Lütfen bekle.');
+ }
+ if(status)status.textContent='Üretim devam ediyor olabilir. Bağlantıyı kontrol edip tekrar durum sorgulayabilirsin.';
+}
+function renderMusicAIResults(data,container){
+ if(!container)return;container.replaceChildren();
+ for(let i=1;i<=2;i++){const audioUrl=data['conversion_path_'+i]||data['conversion_path_wav_'+i];if(!audioUrl)continue;
+  const card=document.createElement('div');card.className='card';card.style.padding='12px';
+  const title=document.createElement('strong');title.textContent=data['title_'+i]||('Şarkı versiyonu '+i);
+  const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=audioUrl;audio.style.cssText='width:100%;margin-top:10px';
+  const link=document.createElement('a');link.href=data['conversion_path_wav_'+i]||audioUrl;link.target='_blank';link.rel='noopener';link.textContent='WAV / ses dosyasını aç';link.style.display='inline-block';link.style.marginTop='8px';card.append(title,audio,link);
+  if(data['lyrics_'+i]){const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Üretilen sözleri göster';const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=data['lyrics_'+i];details.append(summary,pre);card.append(details)}
+  container.append(card);
+ }
+ if(!container.children.length){const msg=document.createElement('p');msg.className='small';msg.textContent='Üretim tamamlandı ancak ses bağlantısı yanıtta bulunamadı.';container.append(msg)}
+}
 function copyTextOutput(id){const t=document.getElementById(id).textContent;if(!t||t.startsWith('Eser bilgilerini'))return toast('Önce bir çıktı oluştur');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast('Kopyalandı')).catch(()=>toast('Kopyalama desteklenmiyor'));else toast('Kopyalama desteklenmiyor')}
 function downloadTextOutput(id,name){const t=document.getElementById(id).textContent;if(!t||t.startsWith('Eser bilgilerini'))return toast('Önce bir çıktı oluştur');const url=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Dosya indirildi')}
 function saveSongProject(){if(projects.length>=500)return toast('En fazla 500 proje saklanabilir.');if(!currentSongPack)return toast('Önce şarkı üretim dosyası oluştur');if(projects.some(p=>p.sourcePackId===currentSongPack.id))return toast('Bu eser dosyası zaten kaydedilmiş');const f=currentSongPack.inputs,now=new Date().toISOString();const project={id:makeId(),sourcePackId:currentSongPack.id,name:f.name,type:'Müzik',desc:(document.getElementById('songLyrics')?.value||'').trim()||('Beste taslağı · '+f.genre),style:f.genre,date:new Date().toLocaleDateString('tr-TR'),genre:f.genre,pack:currentSongPack.text,packKind:'song',createdAt:now,updatedAt:now,schemaVersion:1,archived:false,versions:[]};if(persistProjects([project,...projects])){toast('Eser projesi kaydedildi');showView('projects')}}
