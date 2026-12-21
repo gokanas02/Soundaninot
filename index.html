@@ -818,7 +818,7 @@ async function generateMusicAI(){
  if(!instrumental&&!lyrics){toast('Vokalli üretim için önce şarkı sözlerini yaz.');document.getElementById('songLyrics')?.focus();return}
  if(btn){btn.disabled=true;btn.textContent='♫ Üretim başlatılıyor…'}if(results)results.replaceChildren();if(status)status.textContent='İstek güvenli sunucuya gönderiliyor…';
  try{
-  const payload={title:f.name,prompt:musicAiPrompt(f),music_style:f.genre+'; '+f.mood+'; '+f.mix+'; '+f.instruments,lyrics,make_instrumental:instrumental,gender:f.vocal.includes('Kadın')?'female':f.vocal.includes('Erkek')?'male':'neutral',model:document.getElementById('musicAiModel').value};
+  const payload={title:f.name,prompt:musicAiPrompt(f),music_style:f.genre+'; '+f.mood+'; '+f.mix+'; '+f.instruments,negative_tags:(document.getElementById('musicAiNegative')?.value||'').trim(),lyrics,make_instrumental:instrumental,gender:f.vocal.includes('Kadın')?'female':f.vocal.includes('Erkek')?'male':'neutral',model:document.getElementById('musicAiModel').value};
   const r=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json().catch(()=>({}));
   if(!r.ok||!d.success||!d.task_id)throw new Error(d.message||d.error_code||'Üretim başlatılamadı.');
   if(status)status.textContent='Üretim kuyruğa alındı. İki versiyon hazırlanıyor…';await pollMusicAI(d.task_id);
