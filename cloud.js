@@ -70,7 +70,7 @@
       const {error}=await getClient().auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}});
       if(error)throw error;
       status("Giriş bağlantısı gönderildi. E-postadaki bağlantıyı açınca oturum bu tarayıcıda doğrulanır.",true);
-    }catch(e){status("Giriş bağlantısı gönderilemedi: "+(e.message||e),false)}
+    }catch(e){const message=String(e.message||e);if(/rate limit|email rate limit exceeded/i.test(message)){status("Supabase e-posta gönderim limiti dolu. Tekrar denemeden önce limit süresinin yenilenmesini bekle; arka arkaya istek gönderme.",false)}else{status("Giriş bağlantısı gönderilemedi: "+message,false)}}
   }
   async function signOut(){
     try{const {error}=await getClient().auth.signOut();if(error)throw error;user=null;await refresh()}
