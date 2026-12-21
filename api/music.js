@@ -1,5 +1,3 @@
-export const config = { maxDuration: 300 };
-
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
@@ -7,56 +5,54 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return res.status(503).json({ error: "Google Lyria bağlantısı etkin değil. Vercel'de GEMINI_API_KEY tanımlanmalı." });
+  if (!key) return res.status(503).json({ error: "GEMINI_API_KEY tanımlı değil." });
 
   const body = req.body || {};
-  const lyrics = typeof body.lyrics === "string" ? body.lyrics.trim() : "";
-  const title = typeof body.title === "string" ? body.title.trim().slice(0, 100) : "SoundAniNot";
-  const style = typeof body.style === "string" ? body.style.trim() : "";
-  const language = typeof body.language === "string" ? body.language.trim() : "Turkish";
-  const duration = Math.max(45, Math.min(300, Number(body.duration) || 180));
-  if (!lyrics || lyrics.length > 5000) return res.status(400).json({ error: "Şarkı sözleri gerekli (en fazla 5000 karakter)." });
-  if (!style || style.length > 1200) return res.status(400).json({ error: "Müzik tarzı bilgisi gerekli." });
+  const idea = typeof body.idea === "string" ? body.idea.trim().slice(0, 1500) : "";
+  const title = typeof body.title === "string" ? body.title.trim().slice(0, 100) : "";
+  const genre = typeof body.genre === "string" ? body.genre.trim().slice(0, 120) : "Pop";
+  const mood = typeof body.mood === "string" ? body.mood.trim().slice(0, 120) : "Duygusal";
+  const language = typeof body.language === "string" ? body.language.trim().slice(0, 60) : "Türkçe";
+  const tempo = typeof body.tempo === "string" ? body.tempo.trim().slice(0, 60) : "Orta tempo";
+  const instruments = typeof body.instruments === "string" ? body.instruments.trim().slice(0, 300) : "";
+  const lyrics = typeof body.lyrics === "string" ? body.lyrics.trim().slice(0, 5000) : "";
+  if (!idea && !lyrics) return res.status(400).json({ error: "Bir şarkı fikri veya söz taslağı gir." });
 
   const prompt = [
-    "Create a complete original song with expressive lead vocals and professional studio production. Target duration: about " + duration + " seconds.",
-    "Title: " + title,
-    "Genre, style, mood, tempo, instruments and production: " + style,
-    "Sing in " + language + ".",
-    "IMPORTANT: Sing the exact user-provided lyrics below. Do not summarize, translate, rewrite, omit, or replace any lines. Preserve section labels and order. Compose melody, rhythm, arrangement, intro, verses, chorus, bridge and outro around these lyrics.",
-    "Lyrics:\n" + lyrics
+    "Sen profesyonel bir besteci, söz yazarı, aranjör ve müzik teorisyenisin.",
+    "Kullanıcı için tamamen özgün bir şarkı taslağı hazırla. Ses dosyası üretme; yalnızca yazılı beste ve söz çıktısı ver.",
+    "Yanıtı Türkçe yaz. Kullanıcı başka dil belirtmişse şarkı sözlerini o dilde yaz.",
+    "Başlık: " + (title || "Özgün şarkı"),
+    "Dil: " + language,
+    "Tür: " + genre,
+    "Duygu: " + mood,
+    "Tempo: " + tempo,
+    "Enstrümanlar: " + instruments,
+    "Kullanıcının fikri: " + idea,
+    "Mevcut söz taslağı (varsa, ana anlamı ve kullanıcının ifadelerini koru): " + (lyrics || "Yok; sıfırdan yaz."),
+    "Çıktı başlıkları sırasıyla: 1) Şarkının kimliği ve kısa konsepti, 2) Tonalite ve BPM, 3) Akor yürüyüşleri (intro, kıta, ön nakarat, nakarat, köprü, outro; her bölüm için akorlar), 4) Melodi rehberi (ölçü, ritmik his, kıta ve nakarat için nota adlarıyla örnek motif; ör. C4-D4-E4; vokal aralığı), 5) Tam şarkı sözleri (Intro, Kıta 1, Ön Nakarat, Nakarat, Kıta 2, Köprü, Son Nakarat, Outro), 6) Aranje ve enstrüman giriş planı, 7) Besteci notları.",
+    "Akorları tonaliteyle uyumlu ve icra edilebilir seç. Melodi örneklerini nota adları ve yaklaşık sürelerle belirt. Şarkı sözleri özgün, kafiyeli, doğal ve söylenebilir olsun. Kullanıcı mevcut söz verdiyse mümkün olduğunca aynen koru; yeni kıta/bağlantı gerekiyorsa ekle."
   ].join("\n\n");
 
   try {
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Api-Revision": "2026-05-20", "x-goog-api-key": key },
-      body: JSON.stringify({ model: "lyria-4", input: prompt }),
-      signal: AbortSignal.timeout(300000)
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.9, maxOutputTokens: 6000 }
+      }),
+      signal: AbortSignal.timeout(120000)
     });
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const providerMessage = data.error?.message || data.message || data.error?.status || "";
-      const message = upstream.status === 403 || upstream.status === 429
-        ? "Google Lyria 4 ücretli API erişimi gerektiriyor. Google AI Studio projesinde ücretli kullanım/faturalandırmayı etkinleştir ve limitleri kontrol et. Sağlayıcı ayrıntısı: " + (providerMessage || "erişim reddedildi")
-        : "Google API hatası (" + upstream.status + "): " + (providerMessage || JSON.stringify(data).slice(0, 700) || "ayrıntı yok");
-      return res.status(upstream.status).json({ error: message, provider_status: upstream.status });
+      const detail = data.error?.message || data.error?.status || "Bilinmeyen Google API hatası";
+      return res.status(upstream.status).json({ error: "Gemini yazı üretimi hatası (" + upstream.status + "): " + detail });
     }
-    let audioData = data.output_audio?.data || null;
-    let mimeType = data.output_audio?.mime_type || "audio/mpeg";
-    if (!audioData && Array.isArray(data.steps)) {
-      for (const step of data.steps) for (const part of (step.content || [])) {
-        if (part.type === "audio" && part.data) { audioData = part.data; mimeType = part.mime_type || mimeType; }
-      }
-    }
-    if (!audioData) return res.status(502).json({ error: "Google Lyria yanıt verdi ancak ses dosyası bulunamadı." });
-    const audio = Buffer.from(audioData, "base64");
-    res.setHeader("Content-Type", mimeType);
-    res.setHeader("Content-Length", String(audio.length));
-    res.setHeader("Content-Disposition", 'inline; filename="soundaninot-lyria-song.mp3"');
-    return res.status(200).send(audio);
+    const text = (data.candidates || []).flatMap(c => c.content?.parts || []).map(p => p.text || "").join("\n").trim();
+    if (!text) return res.status(502).json({ error: "Gemini yanıt verdi ancak beste metni boş." });
+    return res.status(200).json({ composition: text, model: "gemini-3.8-flash" });
   } catch (error) {
-    const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
-    return res.status(timedOut ? 504 : 502).json({ error: timedOut ? "Google Lyria üretimi zaman aşımına uğradı. Daha kısa bir şarkı dene." : "Google Lyria servisine ulaşılamadı: " + (error.message || "bilinmeyen hata") });
+    return res.status(502).json({ error: "Gemini servisine ulaşılamadı: " + (error.message || "Bilinmeyen hata") });
   }
 }
