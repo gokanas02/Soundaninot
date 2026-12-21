@@ -71,8 +71,8 @@
 
  <div class="field"><label for="songLyrics">Sözler (kendi yazdığın veya düzenlediğin)</label><textarea id="songLyrics" maxlength="5000" placeholder="Buraya birkaç dize yaz. Sözlerini daha sonra değiştirebilirsin..."></textarea></div><div class="row"><button class="secondary" onclick="arrangeLyricsLocal()">Sözleri şarkı formuna yerleştir</button><button class="secondary" onclick="clearLyricsDraft()">Söz alanını temizle</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="arrangeLyricsAndStartSong()">♫ Sözleri düzenle ve hemen şarkıya dönüştür</button><div class="small" id="lyricsStatus" aria-live="polite">Söz düzenleme aracı cihazında çalışır; yazdığın ifadeleri korur.</div>
  <div class="card" style="margin-top:14px;border:1px solid var(--line)">
-  <div class="eyebrow">GEMINI AI SONGWRITER · BESTE + SÖZ</div>
-  <h3 style="margin:6px 0">Gemini ile özgün beste ve şarkı sözü oluştur</h3>
+  <div class="eyebrow">SAN BESTE ATÖLYESİ · YEREL</div>
+  <h3 style="margin:6px 0">Yerel araçla beste ve şarkı sözü tasarla</h3>
   <p class="small">Şarkı fikrini veya söz taslağını gir. Gemini sana özgün sözler, akor yürüyüşleri, tonalite, BPM ve nota adlarıyla melodi rehberi hazırlasın. Bu bölüm ses dosyası üretmez; beste ve söz çalışması yapar.</p>
   <div class="row">
    <button class="primary" onclick="startAceStepSong()">♫ Beste ve şarkı sözlerini oluştur</button>
@@ -283,31 +283,30 @@ function copyAceStepPrompt(){
  else fallbackCopy(prompt,status);
 }
 function fallbackCopy(value,status){const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(status)status.textContent=ok?'Üretim talimatı kopyalandı. Demo sayfasına yapıştır.':'Otomatik kopyalama başarısız. Metni seçip kopyalamayı dene.'}
-async function startAceStepSong(){
+function startAceStepSong(){
  const get=id=>(document.getElementById(id)?.value||'').trim();
  const lyrics=get('songLyrics'),idea=get('songIdea');
- if(!lyrics&&!idea){toast('Önce şarkı fikrini veya sözlerini gir');document.getElementById('songIdea')?.focus();return}
+ if(!lyrics&&!idea){toast('Şarkı fikrini veya sözlerini gir');document.getElementById('songIdea')?.focus();return}
+ const title=get('songTitle')||'Yeni Beste',genre=get('songGenre')||'Pop',mood=get('songMood')||'Duygusal';
+ const tempo=get('songTempo')||'Orta tempo',instruments=get('songInstruments')||'Piyano, bas ve davul';
  const status=document.getElementById('aceStepStatus'),result=document.getElementById('sanGeneratedSong');
  const button=document.querySelector('[onclick="startAceStepSong()"]');
- if(button){button.disabled=true;button.textContent='Beste ve sözler hazırlanıyor…'}
- if(status)status.textContent='Gemini özgün sözleri, akorları ve melodi rehberini hazırlıyor…';
+ if(button){button.disabled=true;button.textContent='Beste taslağı hazırlanıyor…'}
+ if(status)status.textContent='Yerel Beste Atölyesi çalışıyor…';
  if(result)result.replaceChildren();
- try{
-  const response=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-   title:get('songTitle'),idea,lyrics,genre:get('songGenre'),mood:get('songMood'),language:get('songLanguage')||'Türkçe',tempo:get('songTempo'),instruments:get('songInstruments')
-  })});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||'Gemini isteği başarısız oldu');
-  const pre=document.createElement('pre');pre.textContent=data.composition||'Beste metni alınamadı.';
-  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65;padding:16px;border:1px solid rgba(130,150,190,.25);border-radius:14px;background:rgba(5,10,25,.35)';
-  const copy=document.createElement('button');copy.className='secondary';copy.textContent='Besteyi ve sözleri kopyala';copy.onclick=()=>{navigator.clipboard?.writeText(pre.textContent).then(()=>toast('Beste kopyalandı')).catch(()=>toast('Kopyalama başarısız'))};
-  result?.append(copy,pre);
-  if(status)status.textContent='Beste, akorlar, melodi rehberi ve şarkı sözleri hazır.';
-  toast('Şarkı taslağı oluşturuldu');
- }catch(error){if(status)status.textContent='Hata: '+(error.message||'Bilinmeyen hata');toast('Beste oluşturulamadı')}
- finally{if(button){button.disabled=false;button.textContent='♫ Beste ve şarkı sözlerini oluştur'}}
-}
-function arrangeLyricsAndStartSong(){arrangeLyricsLocal();const lyrics=(document.getElementById('songLyrics')?.value||'').trim();if(lyrics)startAceStepSong()}
+ const chordMap={Pop:['C','G','Am','F'],Rock:['Em','C','G','D'],Arabesk:['Am','Dm','E','Am'],Türkü:['Am','G','F','E'],'Türk Halk Müziği':['Am','G','F','E'],Rap:['Am','F','C','G'],Jazz:['Dm7','G7','Cmaj7','A7']};
+ const c=chordMap[genre]||['C','Am','F','G'];
+ const seed=(lyrics.split(/\n+/).map(x=>x.trim()).filter(Boolean).filter(x=>!/^\[.*\]$/.test(x)));
+ const ideaLine=idea||seed[0]||'Yeni bir başlangıç';
+ const words=lyrics||('[Kıta 1]\n'+ideaLine+', içimde yankılanır\nHer yeni gün umutla aydınlanır\nYollar uzar, kalbim seni arar\nBir hayal peşinden zamanla koşar\n\n[Nakarat]\n'+ideaLine+', dön kalbime yeniden\nBu şarkı yükselsin gecelerden\nSilinmesin hiç izlerin\nBir ömür taşısın sözlerin\n\n[Kıta 2]\nDünden kalan izler yol gösterir\nHer kırık düş yeniden filizlenir\nGökyüzünde yeni bir sabah var\nİçimde hâlâ sana açan bahar\n\n[Köprü]\nSusmasın içimde bu melodi\nBir umutla değişsin her şey şimdi\n\n[Son Nakarat]\n'+ideaLine+', dön kalbime yeniden\nBu şarkı yükselsin gecelerden');
+ const composition=title+'\n\nKONSEPT\n'+ideaLine+'\n\nMÜZİK KİMLİĞİ\nTür: '+genre+' | Duygu: '+mood+' | Tempo: '+tempo+' | Ölçü: 4/4\nEnstrümanlar: '+instruments+'\nÖnerilen tonalite: '+(c[0]==='Am'||c[0]==='Em'?'La minör':'Do majör')+'\n\nAKOR PLANI\nIntro: '+c.join(' – ')+'\nKıta: '+c.join(' – ')+'\nÖn nakarat: '+c[1]+' – '+c[2]+' – '+c[3]+' – '+c[3]+'\nNakarat: '+c[0]+' – '+c[3]+' – '+c[1]+' – '+c[2]+'\nKöprü: '+c[2]+' – '+c[0]+' – '+c[1]+' – '+c[3]+'\nOutro: '+c[0]+' – '+c[1]+' – '+c[0]+'\n\nMELODİ REHBERİ\nKıta motifi: C4 – D4 – E4 – G4 – E4 – D4\nNakarat motifi: G4 – A4 – C5 – B4 – A4 – G4\nKıtada sakin ve dar aralık; nakaratta daha geniş aralık ve uzun son heceler.\n\nŞARKI SÖZLERİ\n'+words+'\n\nARANJE PLANI\nIntro: Ana melodik enstrüman tek başına başlar.\nKıta: Bas ve hafif ritim eklenir.\nNakarat: Tam ritim, armoni ve güçlü vokal.\nKöprü: Enstrümanlar sadeleşir, final nakaratında yeniden yükselir.\nOutro: Ana motif yumuşayarak kapanır.\n\nNOT\nBu yerel araç düzenlenebilir bir beste taslağı üretir; gerçek ses kaydı veya otomatik yapay zekâ bestesi üretmez.';
+ const pre=document.createElement('pre');pre.textContent=composition;pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65;padding:16px;border:1px solid rgba(130,150,190,.25);border-radius:14px;background:rgba(5,10,25,.35)';
+ const copy=document.createElement('button');copy.className='secondary';copy.textContent='Besteyi ve sözleri kopyala';copy.onclick=()=>navigator.clipboard?.writeText(composition).then(()=>toast('Beste kopyalandı')).catch(()=>toast('Kopyalama başarısız'));
+ result?.append(copy,pre);
+ if(status)status.textContent='Yerel beste taslağı hazır. Akorları, melodi rehberini ve sözleri düzenleyebilirsin.';
+ toast('Beste taslağı oluşturuldu');
+ if(button){button.disabled=false;button.textContent='♫ Beste ve şarkı sözlerini oluştur'}
+}function arrangeLyricsAndStartSong(){arrangeLyricsLocal();const lyrics=(document.getElementById('songLyrics')?.value||'').trim();if(lyrics)startAceStepSong()}
 function arrangeLyricsLocal(){const field=document.getElementById('songLyrics'),raw=field.value.trim();if(!raw){toast('Önce birkaç dize yaz');field.focus();return}const lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean),clean=lines.map(x=>x.replace(/\s+/g,' ').replace(/[，、]/g,',').replace(/([.!?])\1+/g,'$1')),chorus=clean.slice(0,Math.min(2,clean.length)),verse=clean.slice(2),first=verse.length?verse:clean.slice(0,Math.ceil(clean.length/2)),second=verse.length?verse.slice(Math.ceil(verse.length/2)):clean.slice(Math.ceil(clean.length/2));field.value=['[KITA 1]',...first,'','[NAKARAT]',...chorus,'','[KITA 2]',...second,'','[NAKARAT — TEKRAR]',...chorus].join('\n');document.getElementById('lyricsStatus').textContent='Sözler bölümlere ayrıldı. İlk iki dize nakarat olarak tekrarlandı; tamamını düzenleyebilirsin.';toast('Sözler şarkı formuna yerleştirildi')}
 function clearLyricsDraft(){document.getElementById('songLyrics').value='';document.getElementById('lyricsStatus').textContent='Söz alanı temizlendi.'}
 
