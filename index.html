@@ -55,6 +55,25 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .san-theme-option .theme-swatch{grid-row:1/3;width:40px;height:40px;border-radius:11px;border:1px solid #ffffff44;box-shadow:0 0 13px currentColor}
 .san-theme-option.active{border-color:var(--neon-cyan,#42e8ff);box-shadow:0 0 0 1px var(--neon-cyan,#42e8ff),0 0 17px #42e8ff2b}
 .theme-swatch.midnight{background:linear-gradient(135deg,#9b7bff,#42e8ff)}.theme-swatch.ocean{background:linear-gradient(135deg,#1768ff,#31e6cf)}.theme-swatch.ruby{background:linear-gradient(135deg,#ff315c,#ff70c8)}.theme-swatch.gold{background:linear-gradient(135deg,#a66b16,#ffe08a)}.theme-swatch.silver{background:linear-gradient(135deg,#78869b,#e4f3ff)}.theme-swatch.light{background:linear-gradient(135deg,#f8fafc,#9b8cff)}
+/* SAN premium neon identity */
+:root{--bg:#070812;--panel:#111326;--panel2:#1a1d38;--line:#39345f;--muted:#aeb2cc;--txt:#f7f5ff;--accent:#a56bff;--cyan:#35e7f5;--pink:#ff4fc8;--gold:#ffc76a}
+body{background:radial-gradient(ellipse at 8% 0%,#54208a55 0,transparent 34%),radial-gradient(ellipse at 95% 18%,#087f9b44 0,transparent 32%),radial-gradient(ellipse at 50% 100%,#8d176b22 0,transparent 38%),#070812}
+.top{position:relative}
+.brand{gap:12px;font-size:14px;letter-spacing:.13em;text-shadow:0 0 12px #a56bff88}
+.brand span{background:linear-gradient(90deg,#fff 0%,#bba2ff 35%,#53eaff 72%,#ff72d2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.brand-logo-small{width:46px;height:46px;border-radius:14px;border:1px solid #c7a3ff;box-shadow:0 0 8px #a56bff,0 0 22px #7c4dff88,0 0 34px #25dff544;filter:saturate(1.2)}
+.avatar{border-color:#8e70db;box-shadow:0 0 14px #8e70db66}
+.card,.studio,.project,.settings-panel{border-color:#51417c;box-shadow:0 0 0 1px #9a69ff12,inset 0 1px #ffffff0a,0 10px 30px #0005}
+.card{background:linear-gradient(145deg,#17182dF2,#101321F2)}
+.studio{background:linear-gradient(145deg,#272044,#111827);transition:transform .2s,border-color .2s,box-shadow .2s}
+.studio:active{transform:scale(.98)}
+button,.btn{border-color:#8965d8;box-shadow:0 0 12px #8655e933}
+button.primary,.primary{background:linear-gradient(100deg,#7045d8,#a34ed4 55%,#267fba);border:1px solid #c5a0ff;color:white;box-shadow:0 0 14px #985cff66,0 0 28px #36dff522}
+input,select,textarea{border-color:#45416c!important;background-color:#111528!important;color:#f7f5ff!important}
+input[type=range]{accent-color:#b477ff}
+.eyebrow{color:#55e9f5;text-shadow:0 0 10px #35e7f577}
+.section-head h2,.hero h1{ text-shadow:0 0 18px #9d65ff33}
+.brand-banner{background:#111326;border-color:#a56bff;box-shadow:0 0 18px #9b5cff44,0 12px 35px #0008}
 </style><script type="module" src="https://gradio.s3-us-west-2.amazonaws.com/6.2.0/gradio.js"></script>
 </head>
 <body><main class="app">
