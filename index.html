@@ -71,21 +71,17 @@
 
  <div class="field"><label for="songLyrics">Sözler (kendi yazdığın veya düzenlediğin)</label><textarea id="songLyrics" maxlength="5000" placeholder="Buraya birkaç dize yaz. Sözlerini daha sonra değiştirebilirsin..."></textarea></div><div class="row"><button class="secondary" onclick="arrangeLyricsLocal()">Sözleri şarkı formuna yerleştir</button><button class="secondary" onclick="clearLyricsDraft()">Söz alanını temizle</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="arrangeLyricsAndStartSong()">♫ Sözleri düzenle ve hemen şarkıya dönüştür</button><div class="small" id="lyricsStatus" aria-live="polite">Söz düzenleme aracı cihazında çalışır; yazdığın ifadeleri korur.</div>
  <div class="card" style="margin-top:14px;border:1px solid var(--line)">
-  <div class="eyebrow">AI MUSIC ENGINE · ACE-STEP 1.5</div>
-  <h3 style="margin:6px 0">Şarkı sözünü gerçek AI müziğe dönüştür</h3>
-  <p class="small">Bu üretim alanı SoundAniNot içinde açılır. Önce yukarıdaki söz, tür, dil, duygu ve enstrüman bilgilerini doldur. Talimatı kopyala; aşağıdaki ACE-Step alanında lyrics ve müzik tarzı alanlarına yapıştırıp Generate düğmesine bas. Üretim Hugging Face üzerindeki açık ACE-Step hizmetinde gerçekleşir; yoğunluğa göre bekleme olabilir.</p>
+  <div class="eyebrow">GOOGLE GEMINI MUSIC · LYRIA 4</div>
+  <h3 style="margin:6px 0">Gemini Lyria 4 ile profesyonel şarkı üret</h3>
+  <p class="small">Sözlerini, türünü, duygusunu, temposunu ve enstrümanlarını belirle. Google Gemini Lyria 4 bunlarla vokalli ve tam uzunlukta bir beste oluşturur. Üretim SoundAniNot içinde tamamlanır; başka sayfaya gitmen gerekmez.</p>
   <div class="row">
-   <button class="primary" onclick="startAceStepSong()">♫ Şarkıyı üretmeye başla</button><button class="secondary" onclick="copyAceStepPrompt()">Talimatı kopyala</button>
+   <button class="primary" onclick="startAceStepSong()">♫ Şarkıyı üretmeye başla</button>
    <a class="secondary" href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:12px;text-decoration:none">Tam ekran aç ↗</a>
   </div>
-  <div class="small" id="aceStepStatus" role="status" aria-live="polite">Talimatı kopyala; gömülü üretim alanında lyrics ve style alanlarına aktar.</div><div id="sanGeneratedSong" style="margin-top:12px"></div>
-  <div class="mutedbox" style="margin-top:12px">
-   <strong>AI üretim ekranı</strong>
-   <p class="small">Üçüncü taraf Hugging Face oynatıcısı iPhone içi gömülü pencerede hata verdiği için bu alanda yüklenmeye zorlanmıyor. Üretim ekranını ayrı sekmede aç; bu sayfadaki söz ve tarz bilgilerini kopyalama düğmesiyle aktar.</p>
-   <a class="primary" href="https://huggingface.co/spaces/ACE-Step/Ace-Step-v1.5" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:14px 18px;border-radius:12px;text-decoration:none">♫ ACE-Step üretim ekranını aç ↗</a>
-  </div>
+  <div class="small" id="aceStepStatus" role="status" aria-live="polite">Google Gemini Lyria 4 hazır. Şarkı bilgilerini girip üretimi başlat.</div><div id="sanGeneratedSong" style="margin-top:12px"></div>
+
  </div>
- <div class="mutedbox">Yerel melodi aracı yalnızca basit enstrümantal taslak üretir; vokalli ve sözlü gerçek AI şarkı üretimi yukarıdaki gömülü ACE-Step alanında yapılır.</div>
+ <div class="mutedbox">Ana müzik motoru Google Gemini Lyria 4'tür. Yerel melodi aracı yalnızca basit enstrümantal taslak üretir.</div>
  <div class="row"><button class="primary" onclick="playLocalMelody()">▶ Melodi taslağını çal</button><button class="secondary" onclick="downloadLocalMelody()">WAV indir</button></div>
  <div class="small" id="melodyStatus" aria-live="polite">Henüz melodi üretilmedi.</div>
  <button class="primary" onclick="buildSongPack()">♫ Şarkı üretim dosyasını oluştur</button>
@@ -292,31 +288,26 @@ async function startAceStepSong(){
  const get=id=>(document.getElementById(id)?.value||'').trim(),lyrics=get('songLyrics');
  if(!lyrics){toast('Önce şarkı sözlerini yaz veya oluştur');document.getElementById('songLyrics')?.focus();return}
  const status=document.getElementById('aceStepStatus'),player=document.getElementById('sanGeneratedSong');
- const title=(get('songTitle')||'SoundAniNot Şarkısı').replace(/[&<>"]/g,'');
- const tags=[get('songGenre'),get('songLanguage'),get('songMood'),get('songTempo'),get('songInstruments'),'professional studio production','expressive lead vocals'].filter(Boolean).join(', ');
- const button=document.querySelector('[onclick="startAceStepSong()"]');if(button){button.disabled=true;button.textContent='Üretim başlatılıyor…'}
- if(status)status.textContent='Gerçek müzik servisine bağlanılıyor…';if(player)player.innerHTML='';
+ const title=get('songTitle')||'SoundAniNot Şarkısı';
+ const style=[get('songGenre'),get('songMood'),get('songTempo'),get('songInstruments'),'professional studio-quality arrangement'].filter(Boolean).join(', ');
+ const language=get('songLanguage')||'Turkish';
+ const button=document.querySelector('[onclick="startAceStepSong()"]');
+ if(button){button.disabled=true;button.textContent='Lyria 4 besteliyor…'}
+ if(status)status.textContent='Google Gemini Lyria 4 şarkıyı oluşturuyor. Birkaç dakika sürebilir…';
+ if(player)player.replaceChildren();
  try{
-  const response=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lyrics,tags,duration:180})});
-  const job=await response.json();if(!response.ok)throw new Error(job.error||'Müzik isteği gönderilemedi');if(!job.request_id)throw new Error('Servis üretim numarası döndürmedi');
-  if(status)status.textContent='Şarkı kuyruğa alındı. Üretim sürüyor…';
-  let finished=false;
-  for(let i=0;i<120;i++){
-   await new Promise(resolve=>setTimeout(resolve,3000));
-   const sr=await fetch('/api/music?request_id='+encodeURIComponent(job.request_id)),state=await sr.json();
-   if(!sr.ok)throw new Error(state.error||'Üretim durumu alınamadı');
-   if(state.status==='COMPLETED'){
-    const rr=await fetch('/api/music?request_id='+encodeURIComponent(job.request_id)+'&result=1'),result=await rr.json();
-    if(!rr.ok)throw new Error(result.error||'Şarkı sonucu alınamadı');
-    const audioUrl=result.audio?.url||result.audio_url;if(!audioUrl)throw new Error('Ses dosyası bağlantısı bulunamadı');
-    if(player)player.innerHTML='<h3>'+title+'</h3><audio controls playsinline preload="metadata" style="width:100%" src="'+audioUrl+'"></audio><p><a href="'+audioUrl+'" target="_blank" rel="noopener" download>Şarkıyı indir</a></p>';
-    if(status)status.textContent='Şarkı hazır. Dinleyebilir veya indirebilirsin.';toast('Şarkı üretildi');finished=true;break;
-   }
-   if(state.status==='FAILED')throw new Error(state.error||'Müzik üretimi başarısız oldu');
-   if(status)status.textContent=state.status==='IN_QUEUE'?'Üretim kuyruğunda. Sıra: '+(state.queue_position??'bekleniyor'):'Şarkı besteleniyor…';
-  }
-  if(!finished&&status)status.textContent='Üretim sürüyor. İstek numarası: '+job.request_id;
- }catch(error){if(status)status.textContent='Hata: '+(error.message||'Bilinmeyen servis hatası');toast('Müzik üretimi başlatılamadı')}
+  const response=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lyrics,title,style,language,duration:180})});
+  if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||'Lyria 4 isteği başarısız oldu')}
+  const blob=await response.blob();
+  if(!blob.size)throw new Error('Google Lyria boş ses dosyası döndürdü');
+  const url=URL.createObjectURL(blob);
+  const heading=document.createElement('h3');heading.textContent=title;
+  const audio=document.createElement('audio');audio.controls=true;audio.playsInline=true;audio.preload='metadata';audio.src=url;audio.style.width='100%';
+  const link=document.createElement('a');link.href=url;link.download='SoundAniNot-Lyria4.mp3';link.textContent='Şarkıyı indir';
+  player.append(heading,audio,link);
+  if(status)status.textContent='Lyria 4 şarkıyı oluşturdu. Dinleyebilir veya indirebilirsin.';
+  toast('Şarkı üretildi');
+ }catch(error){if(status)status.textContent='Hata: '+(error.message||'Bilinmeyen servis hatası');toast('Şarkı üretilemedi')}
  finally{if(button){button.disabled=false;button.textContent='♫ Şarkıyı üretmeye başla'}}
 }
 function arrangeLyricsAndStartSong(){arrangeLyricsLocal();const lyrics=(document.getElementById('songLyrics')?.value||'').trim();if(lyrics)startAceStepSong()}
