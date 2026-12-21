@@ -14,15 +14,15 @@
 <nav class="nav"><button class="active" data-view="home">Ana Sayfa</button><button data-view="edit">Video Kurgu</button><button data-view="analyze">YouTube AI</button><button data-view="seo">SEO</button><button data-view="music">Müzik & Beste</button><button data-view="edit">Video Stüdyosu</button><button data-view="music">Müzik Stüdyosu</button><button data-view="seo">Görsel Üretim</button><button data-view="analyze">AI Modelleri</button><button data-view="home">Projelerim</button></nav>
 <section id="home" class="view">
 <div class="panel create-panel">
-<div class="project"><div><div class="eyebrow">YENİ PROJE</div><h2>Ne oluşturmak istiyorsun?</h2><div class="muted">Video, fotoğraf veya birden fazla medya dosyası ekle.</div></div><span class="pill">YG STUDIO</span></div>
+<div class="project"><div><div class="eyebrow">YENİ PROJE</div><h2>Ne oluşturmak istiyorsun?</h2><div class="muted">Galeriden video, fotoğraf ve ses dosyalarını doğrudan ekle.</div></div><span class="pill">YG STUDIO</span></div>
 <div class="create-actions">
-<button class="create-action add-media" id="homeAddMedia"><span class="big-plus">＋</span><strong>Yeni proje</strong><small>Fotoğraf veya video ekle</small></button>
+<button class="create-action add-media" id="homeAddMedia"><span class="big-plus">＋</span><strong>Yeni video / +</strong><small>Galeri veya Dosyalar’dan medya ekle</small></button>
 <button class="create-action" id="homePhotoEdit"><span class="action-icon">✦</span><strong>Fotoğraf düzenleyici</strong><small>Renk, ışık ve görünüm</small></button>
 <button class="create-action" id="homeRetouch"><span class="action-icon">✧</span><strong>Rötuş yap</strong><small>Portre ve fotoğraf iyileştirme</small></button>
 </div>
-<input id="homeMediaInput" type="file" accept="image/*,video/*" multiple hidden>
+<input id="homeMediaInput" type="file" accept="image/*,video/*,audio/*" multiple hidden>
 <div class="media-heading"><strong>Son eklenenler</strong><span class="muted" id="homeMediaCount">Henüz medya eklenmedi</span></div>
-<div id="homeMediaGallery" class="media-gallery"><div class="gallery-empty">＋<br><span>Fotoğraf ve videoların burada görünecek</span></div></div>
+<div id="homeMediaGallery" class="media-gallery"><div class="gallery-empty">＋<br><span>Fotoğraf, video ve ses dosyaların burada görünecek</span></div></div>
 </div>
 <div class="grid">
 <button class="tile" data-open="analyze"><span class="ico">▶</span><strong>YouTube Analizi</strong><small>Transkript, özet ve içerik fikirleri</small></button>
@@ -44,7 +44,7 @@ const $=id=>document.getElementById(id);let homeMediaUrls=[];
 $('homeAddMedia').onclick=()=>$('homeMediaInput').click();
 $('homePhotoEdit').onclick=()=>show('photo');
 $('homeRetouch').onclick=()=>show('photo');
-$('homeMediaInput').addEventListener('change',e=>{const files=[...(e.target.files||[])];if(!files.length)return;const gallery=$('homeMediaGallery');gallery.innerHTML='';files.forEach(file=>{const url=URL.createObjectURL(file);homeMediaUrls.push(url);const item=document.createElement('button');item.className='gallery-item';item.type='button';if(file.type.startsWith('image/')){const img=document.createElement('img');img.src=url;item.appendChild(img)}else{const v=document.createElement('div');v.className='gallery-video';v.textContent='▶ VIDEO';item.appendChild(v)}const name=document.createElement('span');name.textContent=file.name;item.appendChild(name);item.onclick=()=>{if(file.type.startsWith('video/')){show('edit');const dt=new DataTransfer();dt.items.add(file);$('media').files=dt.files;$('media').dispatchEvent(new Event('change'))}else{$('photoFile').files=new DataTransfer().files;show('photo');const dt=new DataTransfer();dt.items.add(file);$('photoFile').files=dt.files;$('photoFile').dispatchEvent(new Event('change'))}};gallery.appendChild(item)});$('homeMediaCount').textContent=files.length+' dosya eklendi';});
+$('homeMediaInput').addEventListener('change',e=>{const files=[...(e.target.files||[])];if(!files.length)return;const gallery=$('homeMediaGallery');gallery.innerHTML='';files.forEach(file=>{const url=URL.createObjectURL(file);homeMediaUrls.push(url);const item=document.createElement('button');item.className='gallery-item';item.type='button';if(file.type.startsWith('image/')){const img=document.createElement('img');img.src=url;item.appendChild(img)}else{const v=document.createElement('div');v.className='gallery-video';v.textContent=file.type.startsWith('audio/')?'♫ SES':'▶ VIDEO';item.appendChild(v)}const name=document.createElement('span');name.textContent=file.name;item.appendChild(name);item.onclick=()=>{if(file.type.startsWith('video/')){show('edit');const dt=new DataTransfer();dt.items.add(file);$('media').files=dt.files;$('media').dispatchEvent(new Event('change'))}else if(file.type.startsWith('audio/')){show('edit');const dt=new DataTransfer();dt.items.add(file);$('audioTrack').files=dt.files;$('audioTrack').dispatchEvent(new Event('change'))}else{show('photo');const dt=new DataTransfer();dt.items.add(file);$('photoFile').files=dt.files;$('photoFile').dispatchEvent(new Event('change'))}};gallery.appendChild(item)});$('homeMediaCount').textContent=files.length+' dosya eklendi';});
 function updatePhoto(){const p=$('photoPreview');if(p.src)p.style.filter=$('photoFilter').value+' brightness('+($('photoBrightness').value/100)+') contrast('+($('photoContrast').value/100)+')'}
 $('photoFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;$('photoPreview').src=URL.createObjectURL(file);$('photoPreview').style.display='block';updatePhoto()});
 ['photoFilter','photoBrightness','photoContrast'].forEach(id=>$(id).addEventListener('input',updatePhoto));
