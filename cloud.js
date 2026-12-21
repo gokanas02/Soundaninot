@@ -13,7 +13,7 @@
   function getClient(){
     if(client)return client;
     if(!window.supabase?.createClient)throw new Error("Supabase istemcisi yüklenemedi.");
-    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{flowType:"implicit",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
     return client;
   }
   async function refresh(){
@@ -69,7 +69,7 @@
     try{
       const {error}=await getClient().auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}});
       if(error)throw error;
-      status("Giriş bağlantısı e-posta adresine gönderildi. E-postadaki bağlantıyı bu cihazda aç.",true);
+      status("Giriş bağlantısı gönderildi. E-postadaki bağlantıyı açınca oturum bu tarayıcıda doğrulanır.",true);
     }catch(e){status("Giriş bağlantısı gönderilemedi: "+(e.message||e),false)}
   }
   async function signOut(){
