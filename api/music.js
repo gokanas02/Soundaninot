@@ -1,33 +1,47 @@
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  const key = process.env.FAL_KEY;
-  if (!key) return res.status(503).json({ error: "Müzik servisi henüz etkinleştirilmedi. Vercel'de FAL_KEY tanımlanmalı." });
-  if (req.method === "POST") {
-    const body = req.body || {};
-    const lyrics = typeof body.lyrics === "string" ? body.lyrics.trim() : "";
-    const tags = typeof body.tags === "string" ? body.tags.trim() : "";
-    const duration = Number(body.duration || 120);
-    if (!lyrics || lyrics.length > 5000) return res.status(400).json({ error: "Şarkı sözleri gerekli (en fazla 5000 karakter)." });
-    if (!tags || tags.length > 1000) return res.status(400).json({ error: "Müzik tarzı bilgisi gerekli." });
-    if (!Number.isFinite(duration) || duration < 5 || duration > 240) return res.status(400).json({ error: "Süre 5–240 saniye arasında olmalı." });
-    const upstream = await fetch("https://queue.fal.run/fal-ai/ace-step", {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return res.status(503).json({ error: "ElevenLabs bağlantısı etkin değil. Vercel'de ELEVENLABS_API_KEY tanımlanmalı." });
+
+  const body = req.body || {};
+  const lyrics = typeof body.lyrics === "string" ? body.lyrics.trim() : "";
+  const style = typeof body.style === "string" ? body.style.trim() : "";
+  const title = typeof body.title === "string" ? body.title.trim() : "SoundAniNot";
+  const language = typeof body.language === "string" ? body.language.trim() : "Turkish";
+  if (!lyrics || lyrics.length > 2500) return res.status(400).json({ error: "Şarkı sözleri gerekli (en fazla 2500 karakter)." });
+  if (!style || style.length > 700) return res.status(400).json({ error: "Müzik tarzı bilgisi gerekli." });
+
+  const prompt = [
+    "Create an original complete song with lead singing and professional studio production.",
+    "Song title: " + title,
+    "Language: " + language + ". Sing in this language.",
+    "Style, genre, mood, tempo and instruments: " + style,
+    "Use the following user-provided lyrics as the actual sung lyrics. Preserve the wording; do not summarize, translate, or replace them. Follow section labels such as [Verse], [Chorus], [Bridge] as song structure:",
+    lyrics
+  ].join("\n\n");
+  if (prompt.length > 4100) return res.status(400).json({ error: "Şarkı sözleri ve tarz açıklaması toplamı çok uzun. Sözleri kısaltıp tekrar dene." });
+
+  try {
+    const upstream = await fetch("https://api.elevenlabs.io/v1/music?output_format=mp3_48000_192", {
       method: "POST",
-      headers: { "Authorization": "Key " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({ lyrics, tags, duration, enable_safety_checker: true })
+      headers: { "xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+      body: JSON.stringify({ prompt, music_length_ms: 180000, model_id: "music_v2_5", force_instrumental: false })
     });
-    const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) return res.status(upstream.status).json({ error: data.detail || data.message || "Müzik isteği gönderilemedi." });
-    return res.status(200).json(data);
+    if (!upstream.ok) {
+      const detail = await upstream.json().catch(() => ({}));
+      const message = detail.detail?.message || detail.detail || detail.message || "ElevenLabs müzik üretimi başarısız.";
+      return res.status(upstream.status).json({ error: typeof message === "string" ? message : JSON.stringify(message) });
+    }
+    const audio = Buffer.from(await upstream.arrayBuffer());
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Content-Length", String(audio.length));
+    res.setHeader("Content-Disposition", 'inline; filename="soundaninot-song.mp3"');
+    return res.status(200).send(audio);
+  } catch (error) {
+    return res.status(502).json({ error: "Müzik servisine ulaşılamadı: " + (error.message || "bilinmeyen hata") });
   }
-  if (req.method === "GET") {
-    const id = String(req.query.request_id || "");
-    if (!/^[0-9a-f-]{20,64}$/i.test(id)) return res.status(400).json({ error: "Geçersiz üretim numarası." });
-    const base = "https://queue.fal.run/fal-ai/ace-step/requests/" + encodeURIComponent(id);
-    const action = req.query.result === "1" ? "" : "/status";
-    const upstream = await fetch(base + action, { headers: { "Authorization": "Key " + key } });
-    const data = await upstream.json().catch(() => ({}));
-    return res.status(upstream.status).json(data);
-  }
-  res.setHeader("Allow", "GET, POST");
-  return res.status(405).json({ error: "Method not allowed" });
 }
