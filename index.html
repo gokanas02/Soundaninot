@@ -286,7 +286,7 @@ input[type=range]{accent-color:#b477ff}
  </div>
  <div class="card">
   <div class="section-head"><h2>Uygulama</h2></div>
-  <p class="small">SoundAniNot · Sürüm 1.9.4</p>
+  <p class="small">SoundAniNot · Sürüm 1.9.5</p>
   <p class="small">Film, anime, müzik ve video projelerini oluşturup düzenlemek için çalışma alanın.</p>
  </div>
 
@@ -301,7 +301,7 @@ input[type=range]{accent-color:#b477ff}
  </div>
  <div class="card" style="margin-top:12px">
   <div class="section-head"><h2>Projelerin ve yedeklerin</h2></div>
-  <p class="small">Projelerin bu cihazdaki tarayıcıda saklanır. Telefon veya tarayıcı değiştirirken yedek indirip yeni cihazda içe aktar.</p>
+  <p class="small">Projeler önce bu cihazda saklanır; bulut hesabına giriş yaptıysan ayrıca Supabase'e eşitlenir. Yeni cihazda aynı hesapla giriş yapıp eşitle. Medya dosyaları ayrı saklanır.</p>
   <div class="row">
    <button class="primary" onclick="exportBackup()">Projelerimi yedekle</button>
    <button class="secondary" onclick="document.getElementById('settingsBackupFile').click()">Yedekten geri yükle</button>
@@ -310,13 +310,15 @@ input[type=range]{accent-color:#b477ff}
   <div class="mutedbox" style="margin-top:10px">Not: Proje yedeği metinleri ve proje bilgilerini içerir; Medya Kütüphanesi'ndeki büyük ses, video ve görsel dosyalarını içermez. Önemli medya dosyalarının orijinallerini ayrıca sakla.</div>
  </div>
  <div class="card" style="margin-top:12px">
-  <div class="section-head"><h2>AI üretim durumu</h2></div>
-  <p class="small">Şarkı, film, anime ve video üretimi için dış AI servis bağlantıları gerekir. Bu sürümde sağlayıcı hesapları uygulamaya bağlanmış değildir; bu nedenle burada otomatik üretim etkin görünmez. Haricî servis üzerinden üretim başlatılabilir.</p>
-  <span class="pill">Bağlantı kurulması gerekiyor</span>
+  <div class="section-head"><h2>AI üretim bağlantıları</h2></div>
+  <p class="small">Müzik üretimi MusicGPT API anahtarıyla çalışır. Film / video ve anime görsel render servisleri henüz bağlanmadı.</p>
+  <button class="secondary" style="width:100%" onclick="checkMusicAI()">♫ MusicGPT bağlantısını kontrol et</button>
+  <p id="settingsMusicStatus" class="small" role="status" aria-live="polite">Müzik bağlantısı kontrol edilmedi.</p>
+  <span class="pill">Film / video / anime render: sağlayıcı bağlantısı bekleniyor</span>
  </div>
  <div class="card" style="margin-top:12px">
   <div class="section-head"><h2>Gizlilik</h2></div>
-  <p class="small">Projeler ve medya dosyaları bu cihazda tutulur. Tarayıcı verilerini temizlemek kayıtları silebilir. Kayıtlarını korumak için düzenli yedek al.</p>
+  <p class="small">Yerel proje ve medya kayıtları tarayıcı verileri silinirse kaybolabilir. Bulut eşitlemesini ve düzenli yedek almayı kullan. Medya dosyaları bulut proje eşitlemesine dahil değildir.</p>
  </div>
 </section>
 </main>
@@ -325,7 +327,7 @@ input[type=range]{accent-color:#b477ff}
 <script src="./cloud.js?v=20261221-implicit"></script>
 <script>
 const STORAGE_KEY='acs_projects_v1';
-const APP_VERSION='1.9.3';
+const APP_VERSION='1.9.5';
 let projectFilter='active';
 let editingProjectId=null;
 let draftTimer=null;
@@ -483,10 +485,23 @@ function previewAnimeGif(){
  const meta=document.createElement('div');meta.className='asset-meta';meta.textContent=file.name+' · '+(file.type==='image/gif'?'Animasyonlu GIF':'Karakter görseli')+' · '+formatBytes(file.size);box.append(img,meta);box.style.display='block';
 }
 document.getElementById('animeGifFile')?.addEventListener('change',previewAnimeGif);
-function renderAnimeRoster(){
- const box=document.getElementById('animeCharacterRoster');if(!box)return;const rows=projects.filter(p=>p.type==='Anime'&&!p.archived).sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));box.replaceChildren();
+let animeRosterUrls=[];
+async function renderAnimeRoster(){
+ const box=document.getElementById('animeCharacterRoster');if(!box)return;
+ animeRosterUrls.forEach(url=>URL.revokeObjectURL(url));animeRosterUrls=[];
+ const rows=projects.filter(p=>p.type==='Anime'&&!p.archived).sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||''));
+ box.replaceChildren();
  if(!rows.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Henüz kayıtlı anime karakteri yok. İlk karakterini oluştur ve kaydet.';box.append(empty);return}
- rows.forEach(p=>{const card=document.createElement('article');card.className='asset-card';const title=document.createElement('strong');title.textContent=p.name;const desc=document.createElement('div');desc.className='asset-meta';desc.textContent=p.desc||'Anime karakter dosyası';card.append(title,desc);box.append(card)});
+ let media=[];try{media=await getMediaRecords()}catch(e){console.warn('Anime reference media unavailable',e)}
+ rows.forEach(p=>{
+  const card=document.createElement('article');card.className='asset-card';
+  const title=document.createElement('strong');title.textContent=p.name;
+  const desc=document.createElement('div');desc.className='asset-meta';desc.textContent=p.desc||'Anime karakter dosyası';
+  const refs=media.filter(m=>m.projectId===p.id&&m.kind==='image'&&String(m.notes||'').startsWith('Anime karakter referansı:'));
+  card.append(title);
+  refs.forEach(m=>{const url=URL.createObjectURL(m.blob);animeRosterUrls.push(url);const img=document.createElement('img');img.src=url;img.alt=p.name+' karakter referansı';img.loading='lazy';img.style.cssText='width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-top:8px';card.append(img);const meta=document.createElement('div');meta.className='asset-meta';meta.textContent=m.name+' · '+(m.type==='image/gif'?'Animasyonlu GIF':'Görsel referans');card.append(meta)});
+  card.append(desc);box.append(card);
+ });
 }
 function animeInputs(){const get=id=>document.getElementById(id).value.trim();return {project:get('animeProject')||'İsimsiz Anime',name:get('animeName'),role:get('animeRole'),age:get('animeAge'),species:get('animeSpecies'),look:get('animeLook'),eyes:get('animeEyes'),hair:get('animeHair'),outfit:get('animeOutfit'),palette:get('animePalette'),prop:get('animeProp'),personality:get('animePersonality'),arc:get('animeArc'),style:get('animeStyle')}}
 function buildAnimeBible(){const f=animeInputs();if(!f.name)return toast('Karakter adı gerekli');if(!f.look&&!f.hair&&!f.outfit)return toast('Karakter görünümü için en az bir fiziksel ayrıntı gir');const sections=[['PROJE',f.project],['KARAKTER',f.name],['ROL / YAŞ / KÖKEN',`${f.role} · ${f.age||'Belirtilmedi'} · ${f.species||'Belirtilmedi'}`],['FİZİKSEL KİMLİK',f.look||'Belirtilmedi'],['GÖZLER',f.eyes||'Belirtilmedi'],['SAÇ',f.hair||'Belirtilmedi'],['KOSTÜM VE AKSESUAR',f.outfit||'Belirtilmedi'],['RENK PALETİ',f.palette||'Belirtilmedi'],['İMZA NESNESİ',f.prop||'Yok'],['KİŞİLİK VE DAVRANIŞ',f.personality||'Geliştirilecek'],['GEÇMİŞ VE KARAKTER YAYI',f.arc||'Geliştirilecek'],['GÖRSEL STİL',f.style]];const details=sections.map(([h,v])=>`${h}\n${v}`).join('\n\n');const prompt=`CHARACTER DESIGN PROMPT\nDesign the same original anime character named ${f.name}. Style: ${f.style}. Role: ${f.role}. Age: ${f.age||'unspecified'}. Origin: ${f.species||'unspecified'}. Physical identity: ${f.look||'as described in character bible'}. Eyes: ${f.eyes||'consistent with design'}. Hair: ${f.hair||'consistent with design'}. Outfit: ${f.outfit||'consistent with design'}. Palette: ${f.palette||'harmonious limited palette'}. Signature prop: ${f.prop||'none'}. Personality and body language: ${f.personality||'to be developed'}. Keep a clean readable silhouette, deliberate shape language, coherent materials, expressive face and production-ready turnaround detail.\n\nCONTINUITY LOCK\nPreserve exact face shape, eye color and shape, hairstyle and hair color, apparent age, body proportions, costume layers, palette and signature prop in every shot. Do not redesign between scenes. Changes are allowed only when explicitly described as a story event.\n\nNEGATIVE PROMPT\nNo inconsistent face, no eye-color drift, no hairstyle changes, no costume variation, no extra accessories, no age shift, no body-proportion drift, no duplicate limbs, no malformed hands, no text, no watermark, no unintended style shift.`;const out=`SOUNDANINOT · ANIME CHARACTER BIBLE\n${'='.repeat(48)}\n\n${details}\n\n${'='.repeat(48)}\n\n${prompt}\n\nPRODUCTION CHECKLIST\n□ Ön / yan / arka görünüş referansı hazırlanacak\n□ Yüz ifadeleri sayfası hazırlanacak\n□ Kostüm varyasyonları ayrı sürüm olarak kaydedilecek\n□ Renk referansları sabitlenecek\n□ Her sahnede süreklilik kilidi kontrol edilecek\n\nNot: Bu çıktı karakter tasarım belgesi ve prompt taslağıdır; görsel üretmez.`;currentAnimeBible={id:makeId(),inputs:f,text:out,createdAt:new Date().toISOString()};document.getElementById('animeOutput').textContent=out;document.getElementById('animeStatus').textContent='Karakter kimliği hazır';toast('Anime karakter dosyası oluşturuldu')}
@@ -833,11 +848,17 @@ Create an original ${f.genre} song in ${f.language}, ${f.tempo.toLowerCase()}, w
 ÜRETİM DURUMU
 Bu dosya söz/beste/aranje taslağıdır. Henüz ses dosyası veya gerçek AI müzik çıktısı üretmez.`;currentSongPack={id:makeId(),text:out,inputs:f};document.getElementById('songOutput').textContent=out;document.getElementById('songStatus').textContent='Hazır · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});toast('Şarkı üretim dosyası hazır')}
 let musicAiPollTimer=null;
-async function checkMusicAI(){
- const status=document.getElementById('musicAiStatus'),btn=document.getElementById('musicAiCheckBtn');if(btn)btn.disabled=true;
- if(status)status.textContent='Müzik motoru kontrol ediliyor…';
- try{const r=await fetch('/api/music?action=health',{cache:'no-store'}),d=await r.json();if(!r.ok||!d.configured)throw new Error(d.message||'API bağlantısı yapılandırılmamış.');if(status)status.textContent='Bağlandı · '+d.provider+' · '+d.models.join(', ');return true}
- catch(e){if(status)status.textContent=e.message||'Bağlantı kurulamadı.';return false}
+async async function checkMusicAI(){
+ const status=document.getElementById('musicAiStatus'),settingsStatus=document.getElementById('settingsMusicStatus'),btn=document.getElementById('musicAiCheckBtn');
+ if(btn)btn.disabled=true;
+ const set=t=>{if(status)status.textContent=t;if(settingsStatus)settingsStatus.textContent=t};
+ set('MusicGPT bağlantısı kontrol ediliyor…');
+ try{
+  const r=await fetch('/api/music?action=health',{cache:'no-store'}),d=await r.json();
+  if(!r.ok||!d.configured)throw new Error(d.message||'MUSICGPT_API_KEY henüz yapılandırılmamış.');
+  const message='Bağlandı · '+d.provider+' · '+(Array.isArray(d.models)?d.models.join(', '):'API hazır');
+  set(message);return true;
+ }catch(e){set(e.message||'Bağlantı kurulamadı.');return false}
  finally{if(btn)btn.disabled=false}
 }
 function musicAiPrompt(f){
