@@ -114,7 +114,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
  <div class="mutedbox">Şarkı ve türkü fikrini; söz yapısı, beste yönü, vokal ve aranje notlarıyla üretim dosyasına dönüştür. Bu araç yerel bir yaratıcı taslak hazırlar; ses kaydı veya AI müzik üretimi başlatmaz.</div>
  <div class="field"><label for="songTitle">Eser adı</label><input id="songTitle" maxlength="80" placeholder="Örn. Uzakta Kalan Bahar"></div>
  <div class="editor-grid"><div class="field"><label for="songGenre">Müzik türü</label><select id="songGenre"><option>Türkü / Anadolu folk</option><option>Pop</option><option>Rock</option><option>Arabesk</option><option>Film müziği</option><option>Lo-fi</option><option>Orkestra</option><option>Elektronik</option></select></div><div class="field"><label for="songLanguage">Dil</label><select id="songLanguage"><option>Türkçe</option><option>İngilizce</option><option>Japonca</option><option>İspanyolca</option><option>Çok dilli</option></select></div></div>
- <div class="editor-grid"><div class="field"><label for="songMood">Duygu</label><select id="songMood"><option>Özlem ve hüzün</option><option>Umut ve yükseliş</option><option>Aşk ve romantizm</option><option>Epik ve görkemli</option><option>Neşeli ve hareketli</option><option>Gizemli ve karanlık</option></select></div><div class="field"><label for="songTempo">Tempo</label><select id="songTempo"><option>Yavaş · 60–80 BPM</option><option>Orta · 80–110 BPM</option><option>Hareketli · 110–140 BPM</option><option>Çok hızlı · 140+ BPM</option></select></div></div>
+ <div class="editor-grid"><div class="field"><label for="songMood">Duygu</label><select id="songMood"><option>Özlem ve hüzün</option><option>Umut ve yükseliş</option><option>Aşk ve romantizm</option><option>Epik ve görkemli</option><option>Neşeli ve hareketli</option><option>Gizemli ve karanlık</option></select></div><div class="field"><label for="songTempo">Tempo · BPM</label><input id="songTempo" type="range" min="50" max="180" step="1" value="96" oninput="syncTempoDisplay(this.value)"><div class="row"><input id="songTempoNumber" type="number" min="50" max="180" step="1" value="96" aria-label="BPM değeri" oninput="syncTempoDisplay(this.value)"><span class="pill" id="songTempoValue">96 BPM</span></div></div></div>
+ <div class="card" style="margin:10px 0;padding:12px"><div class="eyebrow">MELODİ · GELİŞMİŞ KONTROLLER</div><div class="editor-grid"><div class="field"><label for="melodyKey">Tonalite</label><select id="melodyKey"><option value="C">Do (C)</option><option value="C#">Do♯ (C♯)</option><option value="D">Re (D)</option><option value="Eb">Mi♭ (E♭)</option><option value="E">Mi (E)</option><option value="F">Fa (F)</option><option value="F#">Fa♯ (F♯)</option><option value="G">Sol (G)</option><option value="Ab">La♭ (A♭)</option><option value="A">La (A)</option><option value="Bb">Si♭ (B♭)</option><option value="B">Si (B)</option></select></div><div class="field"><label for="melodyScale">Dizi</label><select id="melodyScale"><option value="major">Majör</option><option value="minor" selected>Minör</option><option value="harmonicMinor">Harmonik minör</option><option value="pentatonic">Pentatonik</option></select></div><div class="field"><label for="melodyMeter">Ölçü</label><select id="melodyMeter"><option value="4">4/4</option><option value="3">3/4 vals</option><option value="6">6/8</option></select></div><div class="field"><label for="melodySound">Melodi sesi</label><select id="melodySound"><option value="piano">Yumuşak piyano</option><option value="bell">Çan / celesta</option><option value="synth">Analog synth</option><option value="strings">Yaylı benzeri</option></select></div></div><p class="small">Tempo, tonalite, dizi ve ölçü hem çalma hem WAV çıktısına uygulanır.</p></div>
  <div class="field"><label for="songInstruments">Enstrüman / ses paleti</label><input id="songInstruments" maxlength="240" placeholder="Bağlama, keman, ney, yaylılar, davul..."></div>
  <div class="field"><label for="songIdea">Hikâye, tema veya söz fikri</label><textarea id="songIdea" maxlength="12000" placeholder="Şarkının anlattığı hikâye, ana duygu, karakter veya akılda kalmasını istediğin nakarat fikri..."></textarea></div>
 
@@ -612,38 +613,30 @@ function saveFilmProject(){
 
 
 
+function syncTempoDisplay(value){const n=Math.max(50,Math.min(180,Math.round(Number(value)||96)));const slider=document.getElementById('songTempo'),number=document.getElementById('songTempoNumber'),label=document.getElementById('songTempoValue');if(slider)slider.value=n;if(number)number.value=n;if(label)label.textContent=n+' BPM'}
 function melodySpec(){
- const tempo=Number((document.getElementById('songTempo').value.match(/\d+/)||[])[0])||90;
- const bpm=tempo>140?150:tempo<80?72:tempo<110?96:124;
- const mood=document.getElementById('songMood').value;
- const roots=mood.includes('Neşeli')||mood.includes('Umut')?[261.63,293.66,329.63,392,440,392,329.63,293.66]:mood.includes('Gizemli')?[220,261.63,293.66,329.63,293.66,261.63,233.08,220]:[220,261.63,293.66,329.63,349.23,329.63,293.66,261.63];
- const notes=[...roots,...roots.slice().reverse()];
- return {bpm,notes};
+ const bpm=Math.max(50,Math.min(180,Number(document.getElementById('songTempo')?.value)||96));
+ const keyNames=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'],keyIndex=Math.max(0,keyNames.indexOf(document.getElementById('melodyKey')?.value||'C'));
+ const scaleName=document.getElementById('melodyScale')?.value||'minor';
+ const scales={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],harmonicMinor:[0,2,3,5,7,8,11],pentatonic:[0,2,4,7,9]};
+ const intervals=scales[scaleName]||scales.minor,root=440*Math.pow(2,(keyIndex-9)/12),base=root/2;
+ const pattern=[0,2,4,2,1,3,5,4,2,4,6,5,4,2,1,0,0,2,4,6,5,4,2,3,4,2,1,0,1,3,2,0];
+ const notes=pattern.map((step,i)=>base*Math.pow(2,intervals[step%intervals.length]/12)*Math.pow(2,(i>=16?1:0)));
+ return {bpm,notes,meter:Number(document.getElementById('melodyMeter')?.value)||4,sound:document.getElementById('melodySound')?.value||'piano',key:keyNames[keyIndex],scale:scaleName};
 }
 function renderMelodyBuffer(){
- const spec=melodySpec(),beat=60/spec.bpm,duration=spec.notes.length*beat;
- const rate=44100,ctx=new OfflineAudioContext(1,Math.ceil((duration+1)*rate),rate);
- spec.notes.forEach((freq,i)=>{
-  const start=i*beat,osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type='triangle';osc.frequency.value=freq;
-  gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.16,start+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,start+beat*0.88);
-  osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+beat*0.9);
- });
- const bass=[110,130.81,146.83,130.81];
- bass.forEach((freq,i)=>{
-  const start=i*beat*4,osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,start);gain.gain.linearRampToValueAtTime(0.075,start+0.04);gain.gain.exponentialRampToValueAtTime(0.0001,start+beat*3.7);
-  osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+beat*3.8);
- });
+ const spec=melodySpec(),beat=60/spec.bpm,rate=44100,bars=spec.notes.length/spec.meter,duration=bars*spec.meter*beat;
+ const ctx=new OfflineAudioContext(1,Math.ceil((duration+1)*rate),rate);
+ const addTone=(freq,start,len,amp,type,decay)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type=type;osc.frequency.value=freq;filter.type='lowpass';filter.frequency.value=spec.sound==='strings'?2200:spec.sound==='synth'?3200:6000;gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(amp,start+.018);gain.gain.exponentialRampToValueAtTime(.0001,start+Math.max(.04,len*decay));osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+len)};
+ const melodyLen=beat*(spec.meter===6?0.48:.82),step=spec.meter===6?beat/2:beat;
+ spec.notes.forEach((freq,i)=>{const start=i*step;addTone(freq,start,melodyLen,spec.sound==='bell'?.12:.085,spec.sound==='synth'?'sawtooth':spec.sound==='strings'?'triangle':spec.sound==='bell'?'sine':'triangle',spec.sound==='bell'?.42:.92);if(spec.sound==='piano')addTone(freq*2,start,melodyLen*.55,.018,'sine',.5)});
+ const chordIntervals=spec.scale==='major'?[0,4,7]:[0,3,7],chordRoots=[0,5,3,4];
+ chordRoots.forEach((degree,bar)=>{const start=bar*spec.meter*beat,root=spec.notes[Math.min(degree*2,spec.notes.length-1)]/2;chordIntervals.forEach((interval,j)=>addTone(root*Math.pow(2,interval/12),start,spec.meter*beat*.95,.022,j===0?'triangle':'sine',.9));addTone(root/2,start,spec.meter*beat*.92,.045,'sine',.95)});
+ for(let bar=0;bar<bars;bar++){for(let b=0;b<spec.meter;b++){const t=(bar*spec.meter+b)*beat;addTone(55,t,.07,.025,'sine',.4)}}
  return ctx.startRendering();
 }
 async function playLocalMelody(){
- try{
-  const b=await renderMelodyBuffer();const ctx=new (window.AudioContext||window.webkitAudioContext)();const src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start();
-  document.getElementById('melodyStatus').textContent='Melodi taslağı çalıyor · '+melodySpec().bpm+' BPM · enstrümantal demo';
-  src.onended=()=>{document.getElementById('melodyStatus').textContent='Melodi taslağı tamamlandı.';ctx.close()};
- }catch(e){document.getElementById('melodyStatus').textContent='Ses üretimi bu tarayıcıda desteklenmedi.'}
-}
+ try{const b=await renderMelodyBuffer(),ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')await ctx.resume();const src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start();const sp=melodySpec();document.getElementById('melodyStatus').textContent='Profesyonel demo çalıyor · '+sp.bpm+' BPM · '+sp.key+' '+sp.scale+' · '+sp.meter+'/4';src.onended=()=>{document.getElementById('melodyStatus').textContent='Melodi taslağı tamamlandı.';ctx.close()}}catch(e){document.getElementById('melodyStatus').textContent='Ses üretimi başarısız: '+(e.message||'tarayıcı desteği gerekli')}}
 function audioBufferToWav(buffer){
  const data=buffer.getChannelData(0),bytes=44+data.length*2,ab=new ArrayBuffer(bytes),v=new DataView(ab),rate=buffer.sampleRate;
  const write=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
@@ -655,11 +648,11 @@ async function downloadLocalMelody(){
  try{
   const b=await renderMelodyBuffer(),blob=audioBufferToWav(b),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=(document.getElementById('songTitle').value.trim()||'SAN-melodi')+'.wav';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  document.getElementById('melodyStatus').textContent='WAV dosyası hazır · '+melodySpec().bpm+' BPM · enstrümantal demo';
+  const sp=melodySpec();document.getElementById('melodyStatus').textContent='WAV hazır · '+sp.bpm+' BPM · '+sp.key+' '+sp.scale+' · '+sp.meter+'/4';
  }catch(e){document.getElementById('melodyStatus').textContent='WAV oluşturulamadı: tarayıcı desteği gerekli.'}
 }
 
-function songInputs(){return {name:document.getElementById('songTitle').value.trim()||'İsimsiz Eser',genre:document.getElementById('songGenre').value,language:document.getElementById('songLanguage').value,mood:document.getElementById('songMood').value,tempo:document.getElementById('songTempo').value,instruments:document.getElementById('songInstruments').value.trim()||'Türün karakterine uygun akustik ve ritmik enstrümanlar',idea:document.getElementById('songIdea').value.trim()}}
+function songInputs(){return {name:document.getElementById('songTitle').value.trim()||'İsimsiz Eser',genre:document.getElementById('songGenre').value,language:document.getElementById('songLanguage').value,mood:document.getElementById('songMood').value,tempo:document.getElementById('songTempo').value+' BPM',instruments:document.getElementById('songInstruments').value.trim()||'Türün karakterine uygun akustik ve ritmik enstrümanlar',idea:document.getElementById('songIdea').value.trim()}}
 let currentSongPack=null;
 function buildSongPack(){const f=songInputs();const suppliedLyrics=document.getElementById('songLyrics').value.trim();if(!f.idea&&!suppliedLyrics){toast('Şarkı fikrini veya sözlerini yaz');return}const out=`${f.name.toLocaleUpperCase('tr-TR')}
 ${f.genre} · ${f.language} · ${f.tempo}
