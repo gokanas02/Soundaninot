@@ -71,16 +71,16 @@
 
  <div class="field"><label for="songLyrics">Sözler (kendi yazdığın veya düzenlediğin)</label><textarea id="songLyrics" maxlength="5000" placeholder="Buraya birkaç dize yaz. Sözlerini daha sonra değiştirebilirsin..."></textarea></div><div class="row"><button class="secondary" onclick="arrangeLyricsLocal()">Sözleri şarkı formuna yerleştir</button><button class="secondary" onclick="clearLyricsDraft()">Söz alanını temizle</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="arrangeLyricsAndStartSong()">♫ Sözleri düzenle ve hemen şarkıya dönüştür</button><div class="small" id="lyricsStatus" aria-live="polite">Söz düzenleme aracı cihazında çalışır; yazdığın ifadeleri korur.</div>
  <div class="card" style="margin-top:14px;border:1px solid var(--line)">
-  <div class="eyebrow">GOOGLE GEMINI MUSIC · LYRIA 4</div>
-  <h3 style="margin:6px 0">Gemini Lyria 4 ile profesyonel şarkı üret</h3>
-  <p class="small">Sözlerini, türünü, duygusunu, temposunu ve enstrümanlarını belirle. Google Gemini Lyria 4 bunlarla vokalli ve tam uzunlukta bir beste oluşturur. Üretim SoundAniNot içinde tamamlanır; başka sayfaya gitmen gerekmez.</p>
+  <div class="eyebrow">GEMINI AI SONGWRITER · BESTE + SÖZ</div>
+  <h3 style="margin:6px 0">Gemini ile özgün beste ve şarkı sözü oluştur</h3>
+  <p class="small">Şarkı fikrini veya söz taslağını gir. Gemini sana özgün sözler, akor yürüyüşleri, tonalite, BPM ve nota adlarıyla melodi rehberi hazırlasın. Bu bölüm ses dosyası üretmez; beste ve söz çalışması yapar.</p>
   <div class="row">
-   <button class="primary" onclick="startAceStepSong()">♫ Şarkıyı üretmeye başla</button>
+   <button class="primary" onclick="startAceStepSong()">♫ Beste ve şarkı sözlerini oluştur</button>
   </div>
-  <div class="small" id="aceStepStatus" role="status" aria-live="polite">Google Gemini Lyria 4 hazır. Şarkı bilgilerini girip üretimi başlat.</div><div id="sanGeneratedSong" style="margin-top:12px"></div>
+  <div class="small" id="aceStepStatus" role="status" aria-live="polite">Gemini beste ve söz asistanı hazır.</div><div id="sanGeneratedSong" style="margin-top:12px"></div>
 
  </div>
- <div class="mutedbox">Ana müzik motoru Google Gemini Lyria 4'tür. Yerel melodi aracı yalnızca basit enstrümantal taslak üretir.</div>
+ <div class="mutedbox">Bu araç beste, akor, melodi rehberi ve şarkı sözü üretir; ses kaydı oluşturmaz.</div>
  <div class="row"><button class="primary" onclick="playLocalMelody()">▶ Melodi taslağını çal</button><button class="secondary" onclick="downloadLocalMelody()">WAV indir</button></div>
  <div class="small" id="melodyStatus" aria-live="polite">Henüz melodi üretilmedi.</div>
  <button class="primary" onclick="buildSongPack()">♫ Şarkı üretim dosyasını oluştur</button>
@@ -284,30 +284,28 @@ function copyAceStepPrompt(){
 }
 function fallbackCopy(value,status){const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(status)status.textContent=ok?'Üretim talimatı kopyalandı. Demo sayfasına yapıştır.':'Otomatik kopyalama başarısız. Metni seçip kopyalamayı dene.'}
 async function startAceStepSong(){
- const get=id=>(document.getElementById(id)?.value||'').trim(),lyrics=get('songLyrics');
- if(!lyrics){toast('Önce şarkı sözlerini yaz veya oluştur');document.getElementById('songLyrics')?.focus();return}
- const status=document.getElementById('aceStepStatus'),player=document.getElementById('sanGeneratedSong');
- const title=get('songTitle')||'SoundAniNot Şarkısı';
- const style=[get('songGenre'),get('songMood'),get('songTempo'),get('songInstruments'),'professional studio-quality arrangement'].filter(Boolean).join(', ');
- const language=get('songLanguage')||'Turkish';
+ const get=id=>(document.getElementById(id)?.value||'').trim();
+ const lyrics=get('songLyrics'),idea=get('songIdea');
+ if(!lyrics&&!idea){toast('Önce şarkı fikrini veya sözlerini gir');document.getElementById('songIdea')?.focus();return}
+ const status=document.getElementById('aceStepStatus'),result=document.getElementById('sanGeneratedSong');
  const button=document.querySelector('[onclick="startAceStepSong()"]');
- if(button){button.disabled=true;button.textContent='Lyria 4 besteliyor…'}
- if(status)status.textContent='Google Gemini Lyria 4 şarkıyı oluşturuyor. Birkaç dakika sürebilir…';
- if(player)player.replaceChildren();
+ if(button){button.disabled=true;button.textContent='Beste ve sözler hazırlanıyor…'}
+ if(status)status.textContent='Gemini özgün sözleri, akorları ve melodi rehberini hazırlıyor…';
+ if(result)result.replaceChildren();
  try{
-  const response=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lyrics,title,style,language,duration:180})});
-  if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||'Lyria 4 isteği başarısız oldu')}
-  const blob=await response.blob();
-  if(!blob.size)throw new Error('Google Lyria boş ses dosyası döndürdü');
-  const url=URL.createObjectURL(blob);
-  const heading=document.createElement('h3');heading.textContent=title;
-  const audio=document.createElement('audio');audio.controls=true;audio.playsInline=true;audio.preload='metadata';audio.src=url;audio.style.width='100%';
-  const link=document.createElement('a');link.href=url;link.download='SoundAniNot-Lyria4.mp3';link.textContent='Şarkıyı indir';
-  player.append(heading,audio,link);
-  if(status)status.textContent='Lyria 4 şarkıyı oluşturdu. Dinleyebilir veya indirebilirsin.';
-  toast('Şarkı üretildi');
- }catch(error){if(status)status.textContent='Hata: '+(error.message||'Bilinmeyen servis hatası');toast('Şarkı üretilemedi')}
- finally{if(button){button.disabled=false;button.textContent='♫ Şarkıyı üretmeye başla'}}
+  const response=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+   title:get('songTitle'),idea,lyrics,genre:get('songGenre'),mood:get('songMood'),language:get('songLanguage')||'Türkçe',tempo:get('songTempo'),instruments:get('songInstruments')
+  })});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Gemini isteği başarısız oldu');
+  const pre=document.createElement('pre');pre.textContent=data.composition||'Beste metni alınamadı.';
+  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65;padding:16px;border:1px solid rgba(130,150,190,.25);border-radius:14px;background:rgba(5,10,25,.35)';
+  const copy=document.createElement('button');copy.className='secondary';copy.textContent='Besteyi ve sözleri kopyala';copy.onclick=()=>{navigator.clipboard?.writeText(pre.textContent).then(()=>toast('Beste kopyalandı')).catch(()=>toast('Kopyalama başarısız'))};
+  result?.append(copy,pre);
+  if(status)status.textContent='Beste, akorlar, melodi rehberi ve şarkı sözleri hazır.';
+  toast('Şarkı taslağı oluşturuldu');
+ }catch(error){if(status)status.textContent='Hata: '+(error.message||'Bilinmeyen hata');toast('Beste oluşturulamadı')}
+ finally{if(button){button.disabled=false;button.textContent='♫ Beste ve şarkı sözlerini oluştur'}}
 }
 function arrangeLyricsAndStartSong(){arrangeLyricsLocal();const lyrics=(document.getElementById('songLyrics')?.value||'').trim();if(lyrics)startAceStepSong()}
 function arrangeLyricsLocal(){const field=document.getElementById('songLyrics'),raw=field.value.trim();if(!raw){toast('Önce birkaç dize yaz');field.focus();return}const lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean),clean=lines.map(x=>x.replace(/\s+/g,' ').replace(/[，、]/g,',').replace(/([.!?])\1+/g,'$1')),chorus=clean.slice(0,Math.min(2,clean.length)),verse=clean.slice(2),first=verse.length?verse:clean.slice(0,Math.ceil(clean.length/2)),second=verse.length?verse.slice(Math.ceil(verse.length/2)):clean.slice(Math.ceil(clean.length/2));field.value=['[KITA 1]',...first,'','[NAKARAT]',...chorus,'','[KITA 2]',...second,'','[NAKARAT — TEKRAR]',...chorus].join('\n');document.getElementById('lyricsStatus').textContent='Sözler bölümlere ayrıldı. İlk iki dize nakarat olarak tekrarlandı; tamamını düzenleyebilirsin.';toast('Sözler şarkı formuna yerleştirildi')}
