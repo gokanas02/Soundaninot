@@ -150,7 +150,7 @@
  </div>
  <div class="section-head"><h2>Dosyalarım</h2><span class="small" id="mediaUsage">Kütüphane yükleniyor…</span></div>
  <div class="field"><label for="mediaSearch">Medyada ara</label><input id="mediaSearch" type="search" placeholder="Dosya adı, tür veya not" oninput="renderMediaVault()"></div>
- <div class="toolbar"><button class="secondary" onclick="setMediaFilter('all')">Tümü</button><button class="secondary" onclick="setMediaFilter('image')">Görseller</button><button class="secondary" onclick="setMediaFilter('audio')">Sesler</button><button class="secondary" onclick="setMediaFilter('video')">Videolar</button><button class="secondary" onclick="exportMediaManifest()">CSV listesi</button></div>
+ <div class="toolbar"><button class="secondary" onclick="setMediaFilter('all')">Tümü</button><button class="secondary" onclick="setMediaFilter('image')">Görseller</button><button class="secondary" onclick="setMediaFilter('audio')">Sesler</button><button class="secondary" onclick="setMediaFilter('video')">Videolar</button><button class="secondary" onclick="exportMediaManifest()">CSV listesi</button><button class="secondary" onclick="exportMediaArchive()">Medya yedeği (.zip)</button></div>
  <div id="mediaList" class="asset-grid"><div class="empty">Medya listesi yükleniyor…</div></div>
 </section>
 <section id="timeline" class="view">
@@ -224,11 +224,11 @@
 </section>
 </main>
 <nav class="nav" aria-label="Ana gezinme"><div class="navinner"><button class="active" data-view="home" onclick="showView('home')"><b>⌂</b>Ana sayfa</button><button data-view="projects" onclick="showView('projects')"><b>▤</b>Projeler</button><button data-view="create" onclick="showView('create')"><b>＋</b>Oluştur</button><button data-view="filmtools" onclick="showView('filmtools')"><b>🎬</b>Film Pro</button><button data-view="mediaVault" onclick="showView('mediaVault')"><b>▧</b>Medya</button><button data-view="settings" onclick="showView('settings')"><b>⚙</b>Ayarlar</button></div></nav><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./cloud.js?v=20261221-implicit"></script>
 <script>
 const STORAGE_KEY='acs_projects_v1';
-const APP_VERSION='1.9.1';
+const APP_VERSION='1.9.3';
 let projectFilter='active';
 let editingProjectId=null;
 let draftTimer=null;
@@ -405,6 +405,32 @@ async function renderMediaVault(){
 async function downloadMedia(id){try{const all=await getMediaRecords(),r=all.find(x=>x.id===id);if(!r)return toast('Dosya bulunamadı');const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Dosya indiriliyor')}catch(e){toast('Dosya indirilemedi')}}
 async function deleteMedia(id){if(!confirm('Bu medya dosyası cihaz kütüphanesinden kalıcı olarak silinsin mi?'))return;try{await mediaTransaction('readwrite',store=>store.delete(id));await renderMediaVault();toast('Medya dosyası silindi')}catch(e){toast('Dosya silinemedi')}}
 function mediaCsvCell(value){let v=String(value??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`}
+
+async function exportMediaArchive(){
+ const status=document.getElementById('mediaProgress');
+ try{
+  const rows=await getMediaRecords();
+  if(!rows.length){toast('Yedeklenecek medya dosyası yok');return}
+  const total=rows.reduce((n,r)=>n+(r.size||0),0);
+  if(total>120*1024*1024){toast('iPhone belleğini korumak için ZIP yedeği 120 MB ile sınırlı. Dosyaları tek tek indir veya küçük gruplar oluştur.');return}
+  if(!window.JSZip){toast('ZIP aracı yüklenemedi. Sayfayı yenileyip tekrar dene.');return}
+  status.textContent='Medya yedeği hazırlanıyor…';
+  const zip=new JSZip(),folder=zip.folder('soundaninot-media');
+  const manifest=[];
+  rows.forEach((r,i)=>{
+   const ext=(r.name.match(/\\.[A-Za-z0-9]{1,8}$/)||[''])[0];
+   const safeBase=safeMediaName(r.name).replace(/\\.[A-Za-z0-9]{1,8}$/,'')||('media-'+(i+1));
+   const filename=String(i+1).padStart(3,'0')+'-'+safeBase+ext;
+   folder.file(filename,r.blob,{binary:true});
+   manifest.push({file:filename,id:r.id,name:r.name,type:r.type,kind:r.kind,size:r.size,addedAt:r.addedAt,projectId:r.projectId||'',notes:r.notes||''});
+  });
+  folder.file('manifest.json',JSON.stringify({app:'SoundAniNot',exportedAt:new Date().toISOString(),files:manifest},null,2));
+  const blob=await zip.generateAsync({type:'blob',compression:'STORE'},meta=>{status.textContent='ZIP hazırlanıyor: %'+Math.round(meta.percent)});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='soundaninot-media-backup-'+new Date().toISOString().slice(0,10)+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  status.textContent=rows.length+' medya dosyası ZIP yedeğine eklendi.';toast('Medya ZIP yedeği indirildi');
+ }catch(e){console.error('Media archive export failed',e);status.textContent='Medya yedeği oluşturulamadı: '+(e.message||e);toast('Medya yedeği oluşturulamadı')}
+}
+
 async function exportMediaManifest(){try{const rows=await getMediaRecords(),q=mediaCsvCell,csv=['id,name,type,kind,size_bytes,added_at,project_id,notes',...rows.map(r=>[r.id,r.name,r.type,r.kind,r.size,r.addedAt,r.projectId,r.notes].map(q).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='soundaninot-media-index.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Medya listesi CSV olarak indirildi')}catch(e){toast('Medya listesi dışa aktarılamadı')}}
 
 function renderProjects(){const q=(document.getElementById('projectSearch')?.value||'').trim().toLocaleLowerCase('tr-TR');const visible=projects.filter(p=>!!p.archived===(projectFilter==='archived')).filter(p=>!q||[p.name,p.type,p.desc,p.style,p.genre].some(v=>String(v||'').toLocaleLowerCase('tr-TR').includes(q)));const html=visible.length?visible.slice().sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')).map(p=>`<div class="card"><div class="project"><div class="thumb">${iconFor(p)}</div><div class="project-info"><strong>${esc(p.name)}</strong><small>${esc(p.type)} · ${esc(p.date||'')}</small><small>${esc(p.style||'')} · ${p.archived?'Arşivlendi':'Aktif'} · ${(p.versions||[]).length} kayıtlı sürüm</small></div><span class="pill">${p.archived?'Arşiv':'Taslak'}</span></div><div class="project-actions"><button class="secondary" onclick="openProject('${p.id}')">Aç / düzenle</button><button class="secondary" onclick="toggleArchive('${p.id}')">${p.archived?'Geri al':'Arşivle'}</button><button class="secondary danger" onclick="deleteProject('${p.id}')">Sil</button></div></div>`).join(''):(q?'<div class="empty"><div class="glyph">⌕</div>Aramanla eşleşen proje bulunamadı.</div>':(projectFilter==='archived'?'<div class="empty"><div class="glyph">▱</div>Arşivde proje yok.</div>':'<div class="empty"><div class="glyph">▱</div>Henüz kayıtlı proje yok.</div>'));document.getElementById('allprojects').innerHTML=html;const active=projects.filter(p=>!p.archived);document.getElementById('recent').innerHTML=active.length?active.slice(0,2).map(p=>`<div class="card project"><div class="thumb">${iconFor(p)}</div><div class="project-info"><strong>${esc(p.name)}</strong><small>${esc(p.type)} · ${esc(p.date||'')}</small></div><span class="pill">Taslak</span></div>`).join(''):'<div class="empty"><div class="glyph">▱</div>Henüz proje yok. İlk projenizi oluşturun.</div>'}
