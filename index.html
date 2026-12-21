@@ -67,6 +67,11 @@
  <div class="editor-grid"><div class="field"><label for="songMood">Duygu</label><select id="songMood"><option>Özlem ve hüzün</option><option>Umut ve yükseliş</option><option>Aşk ve romantizm</option><option>Epik ve görkemli</option><option>Neşeli ve hareketli</option><option>Gizemli ve karanlık</option></select></div><div class="field"><label for="songTempo">Tempo</label><select id="songTempo"><option>Yavaş · 60–80 BPM</option><option>Orta · 80–110 BPM</option><option>Hareketli · 110–140 BPM</option><option>Çok hızlı · 140+ BPM</option></select></div></div>
  <div class="field"><label for="songInstruments">Enstrüman / ses paleti</label><input id="songInstruments" maxlength="240" placeholder="Bağlama, keman, ney, yaylılar, davul..."></div>
  <div class="field"><label for="songIdea">Hikâye, tema veya söz fikri</label><textarea id="songIdea" maxlength="12000" placeholder="Şarkının anlattığı hikâye, ana duygu, karakter veya akılda kalmasını istediğin nakarat fikri..."></textarea></div>
+
+ <div class="field"><label for="songLyrics">Sözler (kendi yazdığın veya düzenlediğin)</label><textarea id="songLyrics" maxlength="5000" placeholder="Buraya birkaç dize yaz. Sözlerini daha sonra değiştirebilirsin..."></textarea></div>
+ <div class="mutedbox">İlk web prototipi: tarayıcı içinde özgün bir enstrümantal melodi taslağı üretip dinletir ve WAV olarak indirir. Bu melodi AI vokal veya profesyonel aranje değildir; gerçek AI şarkı motoru bağlantısı ayrı aşamadır.</div>
+ <div class="row"><button class="primary" onclick="playLocalMelody()">▶ Melodi taslağını çal</button><button class="secondary" onclick="downloadLocalMelody()">WAV indir</button></div>
+ <div class="small" id="melodyStatus" aria-live="polite">Henüz melodi üretilmedi.</div>
  <button class="primary" onclick="buildSongPack()">♫ Şarkı üretim dosyasını oluştur</button>
  <div class="section-head"><h2>Beste ve söz dosyası</h2><span class="small" id="songStatus">Henüz oluşturulmadı</span></div><div id="songOutput" class="output">Eser bilgilerini girip üretim dosyasını oluştur.</div>
  <div class="row"><button class="secondary" onclick="copyTextOutput('songOutput')">Kopyala</button><button class="secondary" onclick="downloadTextOutput('songOutput','SAN-song-plan.txt')">Dosyayı indir</button></div>
@@ -408,6 +413,54 @@ function saveFilmProject(){
   toast('Film projesi kütüphaneye kaydedildi');
 }
 
+
+
+function melodySpec(){
+ const tempo=Number((document.getElementById('songTempo').value.match(/\d+/)||[])[0])||90;
+ const bpm=tempo>140?150:tempo<80?72:tempo<110?96:124;
+ const mood=document.getElementById('songMood').value;
+ const roots=mood.includes('Neşeli')||mood.includes('Umut')?[261.63,293.66,329.63,392,440,392,329.63,293.66]:mood.includes('Gizemli')?[220,261.63,293.66,329.63,293.66,261.63,233.08,220]:[220,261.63,293.66,329.63,349.23,329.63,293.66,261.63];
+ const notes=[...roots,...roots.slice().reverse()];
+ return {bpm,notes};
+}
+function renderMelodyBuffer(){
+ const spec=melodySpec(),beat=60/spec.bpm,duration=spec.notes.length*beat;
+ const rate=44100,ctx=new OfflineAudioContext(1,Math.ceil((duration+1)*rate),rate);
+ spec.notes.forEach((freq,i)=>{
+  const start=i*beat,osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='triangle';osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.16,start+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,start+beat*0.88);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+beat*0.9);
+ });
+ const bass=[110,130.81,146.83,130.81];
+ bass.forEach((freq,i)=>{
+  const start=i*beat*4,osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,start);gain.gain.linearRampToValueAtTime(0.075,start+0.04);gain.gain.exponentialRampToValueAtTime(0.0001,start+beat*3.7);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+beat*3.8);
+ });
+ return ctx.startRendering();
+}
+async function playLocalMelody(){
+ try{
+  const b=await renderMelodyBuffer();const ctx=new (window.AudioContext||window.webkitAudioContext)();const src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start();
+  document.getElementById('melodyStatus').textContent='Melodi taslağı çalıyor · '+melodySpec().bpm+' BPM · enstrümantal demo';
+  src.onended=()=>{document.getElementById('melodyStatus').textContent='Melodi taslağı tamamlandı.';ctx.close()};
+ }catch(e){document.getElementById('melodyStatus').textContent='Ses üretimi bu tarayıcıda desteklenmedi.'}
+}
+function audioBufferToWav(buffer){
+ const data=buffer.getChannelData(0),bytes=44+data.length*2,ab=new ArrayBuffer(bytes),v=new DataView(ab),rate=buffer.sampleRate;
+ const write=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+ write(0,'RIFF');v.setUint32(4,bytes-8,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,data.length*2,true);
+ for(let i=0;i<data.length;i++){const x=Math.max(-1,Math.min(1,data[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+ return new Blob([ab],{type:'audio/wav'});
+}
+async function downloadLocalMelody(){
+ try{
+  const b=await renderMelodyBuffer(),blob=audioBufferToWav(b),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=(document.getElementById('songTitle').value.trim()||'SAN-melodi')+'.wav';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  document.getElementById('melodyStatus').textContent='WAV dosyası hazır · '+melodySpec().bpm+' BPM · enstrümantal demo';
+ }catch(e){document.getElementById('melodyStatus').textContent='WAV oluşturulamadı: tarayıcı desteği gerekli.'}
+}
 
 function songInputs(){return {name:document.getElementById('songTitle').value.trim()||'İsimsiz Eser',genre:document.getElementById('songGenre').value,language:document.getElementById('songLanguage').value,mood:document.getElementById('songMood').value,tempo:document.getElementById('songTempo').value,instruments:document.getElementById('songInstruments').value.trim()||'Türün karakterine uygun akustik ve ritmik enstrümanlar',idea:document.getElementById('songIdea').value.trim()}}
 let currentSongPack=null;
