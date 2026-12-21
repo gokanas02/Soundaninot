@@ -132,7 +132,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 
  </div>
  <div class="mutedbox">Bu araç beste, akor, melodi rehberi ve şarkı sözü üretir; ses kaydı oluşturmaz.</div>
- <div class="row"><button class="primary" onclick="playLocalMelody()">▶ Melodi taslağını çal</button><button class="secondary" onclick="downloadLocalMelody()">WAV indir</button></div>
+ <div class="row"><button class="primary" id="playMelodyBtn" onclick="playLocalMelody()">▶ Melodi taslağını çal</button><button class="secondary" id="stopMelodyBtn" onclick="stopLocalMelody()" disabled>■ Durdur</button><button class="secondary" onclick="downloadLocalMelody()">WAV indir</button></div>
  <div class="small" id="melodyStatus" aria-live="polite">Henüz melodi üretilmedi.</div>
  <button class="primary" onclick="buildSongPack()">♫ Şarkı üretim dosyasını oluştur</button>
  <div class="section-head"><h2>Beste ve söz dosyası</h2><span class="small" id="songStatus">Henüz oluşturulmadı</span></div><div id="songOutput" class="output">Eser bilgilerini girip üretim dosyasını oluştur.</div>
@@ -655,8 +655,36 @@ function renderMelodyBuffer(){
  }}
  return ctx.startRendering();
 }
+let sanMelodyContext=null,sanMelodySource=null,sanMelodyRequest=0;
+function stopLocalMelody(){
+ sanMelodyRequest++;
+ const source=sanMelodySource,ctx=sanMelodyContext;
+ sanMelodySource=null;sanMelodyContext=null;
+ try{if(source){source.onended=null;source.stop()}}catch(e){}
+ if(ctx){try{ctx.close()}catch(e){}}
+ const play=document.getElementById('playMelodyBtn'),stop=document.getElementById('stopMelodyBtn');
+ if(play){play.disabled=false;play.textContent='▶ Melodi taslağını çal'}
+ if(stop)stop.disabled=true;
+ const status=document.getElementById('melodyStatus');if(status)status.textContent='Melodi durduruldu.';
+}
 async function playLocalMelody(){
- try{const b=await renderMelodyBuffer(),ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')await ctx.resume();const src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start();const sp=melodySpec();document.getElementById('melodyStatus').textContent='Profesyonel demo çalıyor · '+sp.bpm+' BPM · '+sp.key+' '+sp.scale+' · '+sp.meter+'/4';src.onended=()=>{document.getElementById('melodyStatus').textContent='Melodi taslağı tamamlandı.';ctx.close()}}catch(e){document.getElementById('melodyStatus').textContent='Ses üretimi başarısız: '+(e.message||'tarayıcı desteği gerekli')}}
+ if(sanMelodySource)stopLocalMelody();
+ const request=++sanMelodyRequest,play=document.getElementById('playMelodyBtn'),stop=document.getElementById('stopMelodyBtn'),status=document.getElementById('melodyStatus');
+ try{
+  if(play){play.disabled=true;play.textContent='Melodi hazırlanıyor…'}
+  if(status)status.textContent='Melodi hazırlanıyor…';
+  const b=await renderMelodyBuffer();
+  if(request!==sanMelodyRequest)return;
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();sanMelodyContext=ctx;
+  if(ctx.state==='suspended')await ctx.resume();
+  if(request!==sanMelodyRequest){ctx.close();return}
+  const src=ctx.createBufferSource();sanMelodySource=src;src.buffer=b;src.connect(ctx.destination);
+  src.onended=()=>{if(sanMelodySource!==src)return;sanMelodySource=null;sanMelodyContext=null;if(play){play.disabled=false;play.textContent='▶ Melodi taslağını çal'}if(stop)stop.disabled=true;if(status)status.textContent='Melodi taslağı tamamlandı.';ctx.close()};
+  src.start();
+  const sp=melodySpec();if(status)status.textContent='Çalıyor · '+sp.bpm+' BPM · '+sp.key+' '+sp.scale+' · '+sp.meter+'/4';
+  if(play){play.disabled=false;play.textContent='▶ Yeniden çal'}if(stop)stop.disabled=false;
+ }catch(e){if(request===sanMelodyRequest){if(play){play.disabled=false;play.textContent='▶ Melodi taslağını çal'}if(stop)stop.disabled=true;if(status)status.textContent='Ses üretimi başarısız: '+(e.message||'tarayıcı desteği gerekli')}}
+}
 function audioBufferToWav(buffer){
  const data=buffer.getChannelData(0),bytes=44+data.length*2,ab=new ArrayBuffer(bytes),v=new DataView(ab),rate=buffer.sampleRate;
  const write=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
