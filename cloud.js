@@ -54,7 +54,7 @@
         const {error}=await getClient().from("san_projects").upsert(rows,{onConflict:"owner_id,client_project_id"});
         if(error)throw error;
       }
-      status("Buluta kaydedildi · "+rows.length+" proje",true);
+      status(rows.length?"Buluta kaydedildi · "+rows.length+" proje":"Bulut hesabı bağlı · Bu cihazda eşitlenecek proje yok. Önce bir proje oluştur.",true);
     }catch(e){console.error("SAN cloud push:",e);status("Buluta kayıt başarısız: "+(e.message||e),false)}
     finally{syncing=false}
   }
