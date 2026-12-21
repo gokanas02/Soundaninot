@@ -69,6 +69,16 @@
  <div class="field"><label for="songIdea">Hikâye, tema veya söz fikri</label><textarea id="songIdea" maxlength="12000" placeholder="Şarkının anlattığı hikâye, ana duygu, karakter veya akılda kalmasını istediğin nakarat fikri..."></textarea></div>
 
  <div class="field"><label for="songLyrics">Sözler (kendi yazdığın veya düzenlediğin)</label><textarea id="songLyrics" maxlength="5000" placeholder="Buraya birkaç dize yaz. Sözlerini daha sonra değiştirebilirsin..."></textarea></div><div class="row"><button class="secondary" onclick="arrangeLyricsLocal()">Sözleri şarkı formuna yerleştir</button><button class="secondary" onclick="clearLyricsDraft()">Söz alanını temizle</button></div><div class="small" id="lyricsStatus" aria-live="polite">Söz düzenleme aracı cihazında çalışır; yazdığın ifadeleri korur.</div>
+ <div class="card" style="margin-top:14px;border:1px solid var(--line)">
+  <div class="eyebrow">AI MUSIC ENGINE · ACE-STEP 1.5</div>
+  <h3 style="margin:6px 0">Gerçek AI şarkı üretimi · ilk bağlantı</h3>
+  <p class="small">Resmî ACE-Step demo alanını açabilir ve bu ekrandaki tür, dil, duygu, tempo, enstrüman, fikir ve sözleri tek bir üretim talimatı olarak kopyalayabilirsin. Demo ayrı bir Hugging Face sayfasında çalışır; bu henüz uygulama içi otomatik API entegrasyonu değildir.</p>
+  <div class="row">
+   <button class="primary" onclick="copyAceStepPrompt()">Üretim talimatını kopyala</button>
+   <a class="secondary" href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:12px;text-decoration:none">Resmî ACE-Step demosunu aç ↗</a>
+  </div>
+  <div class="small" id="aceStepStatus" role="status" aria-live="polite">Önce bilgilerini doldur; ardından talimatı kopyalayıp demo alanına yapıştır.</div>
+ </div>
  <div class="mutedbox">İlk web prototipi: tarayıcı içinde özgün bir enstrümantal melodi taslağı üretip dinletir ve WAV olarak indirir. Bu melodi AI vokal veya profesyonel aranje değildir; gerçek AI şarkı motoru bağlantısı ayrı aşamadır.</div>
  <div class="row"><button class="primary" onclick="playLocalMelody()">▶ Melodi taslağını çal</button><button class="secondary" onclick="downloadLocalMelody()">WAV indir</button></div>
  <div class="small" id="melodyStatus" aria-live="polite">Henüz melodi üretilmedi.</div>
@@ -174,7 +184,7 @@
 <nav class="nav" aria-label="Ana gezinme"><div class="navinner"><button class="active" data-view="home" onclick="showView('home')"><b>⌂</b>Ana sayfa</button><button data-view="projects" onclick="showView('projects')"><b>▤</b>Projeler</button><button data-view="create" onclick="showView('create')"><b>＋</b>Oluştur</button><button data-view="filmtools" onclick="showView('filmtools')"><b>🎬</b>Film Pro</button><button data-view="mediaVault" onclick="showView('mediaVault')"><b>▧</b>Medya</button><button data-view="settings" onclick="showView('settings')"><b>⚙</b>Ayarlar</button></div></nav><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const STORAGE_KEY='acs_projects_v1';
-const APP_VERSION='1.9.0';
+const APP_VERSION='1.9.1';
 let projectFilter='active';
 let editingProjectId=null;
 let draftTimer=null;
@@ -223,6 +233,16 @@ function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.
 document.querySelectorAll('#typechips .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#typechips .chip').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selectedType=b.dataset.v});
 
 function quickStartProject(){const idea=document.getElementById('quickIdea').value.trim(),type=document.getElementById('quickType').value;if(!idea){toast('Önce fikrini bir iki cümleyle yaz');document.getElementById('quickIdea').focus();return}const name=idea.split(/[.!?\n]/)[0].trim().slice(0,55)||'Yeni yaratıcı proje';selectedType=type;document.querySelectorAll('#typechips .chip').forEach(el=>el.classList.toggle('selected',el.dataset.v===type));document.getElementById('pname').value=name;document.getElementById('pdesc').value=idea;createProject();document.getElementById('quickIdea').value=''}
+function copyAceStepPrompt(){
+ const get=id=>(document.getElementById(id)?.value||'').trim();
+ const title=get('songTitle')||'İsimsiz eser';
+ const genre=get('songGenre'), language=get('songLanguage'), mood=get('songMood'), tempo=get('songTempo'), instruments=get('songInstruments'), idea=get('songIdea'), lyrics=get('songLyrics');
+ const prompt=[`Title: ${title}`,`Create an original full song. Genre: ${genre}. Lyrics language: ${language}. Mood: ${mood}. Tempo: ${tempo}. Instruments and sound palette: ${instruments||'Choose instruments that fit the genre'}.`,`Story / theme: ${idea||'Develop a coherent original theme based on the title'}.`,lyrics?`Use these exact user-provided lyrics as the vocal lyrics; preserve their wording:\n${lyrics}`:'Write original lyrics in the selected language, with a memorable chorus and coherent verses.', 'Aim for a polished, complete song with clear vocals, natural phrasing, a strong chorus, balanced arrangement, and a satisfying ending.'].join('\n\n');
+ const status=document.getElementById('aceStepStatus');
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(()=>{if(status)status.textContent='Üretim talimatı kopyalandı. Resmî demo sayfasında prompt ve lyrics alanlarına yapıştır.'}).catch(()=>fallbackCopy(prompt,status))}
+ else fallbackCopy(prompt,status);
+}
+function fallbackCopy(value,status){const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(status)status.textContent=ok?'Üretim talimatı kopyalandı. Demo sayfasına yapıştır.':'Otomatik kopyalama başarısız. Metni seçip kopyalamayı dene.'}
 function arrangeLyricsLocal(){const field=document.getElementById('songLyrics'),raw=field.value.trim();if(!raw){toast('Önce birkaç dize yaz');field.focus();return}const lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean),clean=lines.map(x=>x.replace(/\s+/g,' ').replace(/[，、]/g,',').replace(/([.!?])\1+/g,'$1')),chorus=clean.slice(0,Math.min(2,clean.length)),verse=clean.slice(2),first=verse.length?verse:clean.slice(0,Math.ceil(clean.length/2)),second=verse.length?verse.slice(Math.ceil(verse.length/2)):clean.slice(Math.ceil(clean.length/2));field.value=['[KITA 1]',...first,'','[NAKARAT]',...chorus,'','[KITA 2]',...second,'','[NAKARAT — TEKRAR]',...chorus].join('\n');document.getElementById('lyricsStatus').textContent='Sözler bölümlere ayrıldı. İlk iki dize nakarat olarak tekrarlandı; tamamını düzenleyebilirsin.';toast('Sözler şarkı formuna yerleştirildi')}
 function clearLyricsDraft(){document.getElementById('songLyrics').value='';document.getElementById('lyricsStatus').textContent='Söz alanı temizlendi.'}
 
