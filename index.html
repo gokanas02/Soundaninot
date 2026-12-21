@@ -78,7 +78,7 @@
    <button class="primary" onclick="startAceStepSong()">♫ Şarkıyı üretmeye başla</button><button class="secondary" onclick="copyAceStepPrompt()">Talimatı kopyala</button>
    <a class="secondary" href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:12px;text-decoration:none">Tam ekran aç ↗</a>
   </div>
-  <div class="small" id="aceStepStatus" role="status" aria-live="polite">Talimatı kopyala; gömülü üretim alanında lyrics ve style alanlarına aktar.</div>
+  <div class="small" id="aceStepStatus" role="status" aria-live="polite">Talimatı kopyala; gömülü üretim alanında lyrics ve style alanlarına aktar.</div><div id="sanGeneratedSong" style="margin-top:12px"></div>
   <div class="mutedbox" style="margin-top:12px">
    <strong>AI üretim ekranı</strong>
    <p class="small">Üçüncü taraf Hugging Face oynatıcısı iPhone içi gömülü pencerede hata verdiği için bu alanda yüklenmeye zorlanmıyor. Üretim ekranını ayrı sekmede aç; bu sayfadaki söz ve tarz bilgilerini kopyalama düğmesiyle aktar.</p>
@@ -288,17 +288,36 @@ function copyAceStepPrompt(){
  else fallbackCopy(prompt,status);
 }
 function fallbackCopy(value,status){const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(status)status.textContent=ok?'Üretim talimatı kopyalandı. Demo sayfasına yapıştır.':'Otomatik kopyalama başarısız. Metni seçip kopyalamayı dene.'}
-function startAceStepSong(){
- const lyrics=(document.getElementById('songLyrics')?.value||'').trim();
+async function startAceStepSong(){
+ const get=id=>(document.getElementById(id)?.value||'').trim(),lyrics=get('songLyrics');
  if(!lyrics){toast('Önce şarkı sözlerini yaz veya oluştur');document.getElementById('songLyrics')?.focus();return}
- const status=document.getElementById('aceStepStatus');
- const prompt=[`Title: ${(document.getElementById('songTitle')?.value||'İsimsiz eser').trim()}`,
- `Create an original complete song. Genre: ${document.getElementById('songGenre')?.value}. Language: ${document.getElementById('songLanguage')?.value}. Mood: ${document.getElementById('songMood')?.value}. Tempo: ${document.getElementById('songTempo')?.value}. Instruments: ${(document.getElementById('songInstruments')?.value||'Choose suitable instruments').trim()}.`,
- `Use these exact lyrics as the vocal lyrics; preserve every line:\n${lyrics}`,
- 'Create a polished full-length song with expressive vocals, memorable melody, professional arrangement, clear verse/chorus structure and a finished ending.'].join('\n\n');
- const openGenerator=()=>{window.open('https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5','_blank','noopener');if(status)status.textContent='Şarkı üretim ekranı açıldı. Kopyalanan söz ve müzik talimatını ACE-Step alanlarına yapıştırıp Generate düğmesine bas.'};
- const fallback=()=>{fallbackCopy(prompt,status);openGenerator()};
- if(navigator.clipboard?.writeText){navigator.clipboard.writeText(prompt).then(openGenerator).catch(fallback)}else fallback();
+ const status=document.getElementById('aceStepStatus'),player=document.getElementById('sanGeneratedSong');
+ const title=(get('songTitle')||'SoundAniNot Şarkısı').replace(/[&<>"]/g,'');
+ const tags=[get('songGenre'),get('songLanguage'),get('songMood'),get('songTempo'),get('songInstruments'),'professional studio production','expressive lead vocals'].filter(Boolean).join(', ');
+ const button=document.querySelector('[onclick="startAceStepSong()"]');if(button){button.disabled=true;button.textContent='Üretim başlatılıyor…'}
+ if(status)status.textContent='Gerçek müzik servisine bağlanılıyor…';if(player)player.innerHTML='';
+ try{
+  const response=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lyrics,tags,duration:180})});
+  const job=await response.json();if(!response.ok)throw new Error(job.error||'Müzik isteği gönderilemedi');if(!job.request_id)throw new Error('Servis üretim numarası döndürmedi');
+  if(status)status.textContent='Şarkı kuyruğa alındı. Üretim sürüyor…';
+  let finished=false;
+  for(let i=0;i<120;i++){
+   await new Promise(resolve=>setTimeout(resolve,3000));
+   const sr=await fetch('/api/music?request_id='+encodeURIComponent(job.request_id)),state=await sr.json();
+   if(!sr.ok)throw new Error(state.error||'Üretim durumu alınamadı');
+   if(state.status==='COMPLETED'){
+    const rr=await fetch('/api/music?request_id='+encodeURIComponent(job.request_id)+'&result=1'),result=await rr.json();
+    if(!rr.ok)throw new Error(result.error||'Şarkı sonucu alınamadı');
+    const audioUrl=result.audio?.url||result.audio_url;if(!audioUrl)throw new Error('Ses dosyası bağlantısı bulunamadı');
+    if(player)player.innerHTML='<h3>'+title+'</h3><audio controls playsinline preload="metadata" style="width:100%" src="'+audioUrl+'"></audio><p><a href="'+audioUrl+'" target="_blank" rel="noopener" download>Şarkıyı indir</a></p>';
+    if(status)status.textContent='Şarkı hazır. Dinleyebilir veya indirebilirsin.';toast('Şarkı üretildi');finished=true;break;
+   }
+   if(state.status==='FAILED')throw new Error(state.error||'Müzik üretimi başarısız oldu');
+   if(status)status.textContent=state.status==='IN_QUEUE'?'Üretim kuyruğunda. Sıra: '+(state.queue_position??'bekleniyor'):'Şarkı besteleniyor…';
+  }
+  if(!finished&&status)status.textContent='Üretim sürüyor. İstek numarası: '+job.request_id;
+ }catch(error){if(status)status.textContent='Hata: '+(error.message||'Bilinmeyen servis hatası');toast('Müzik üretimi başlatılamadı')}
+ finally{if(button){button.disabled=false;button.textContent='♫ Şarkıyı üretmeye başla'}}
 }
 function arrangeLyricsAndStartSong(){arrangeLyricsLocal();const lyrics=(document.getElementById('songLyrics')?.value||'').trim();if(lyrics)startAceStepSong()}
 function arrangeLyricsLocal(){const field=document.getElementById('songLyrics'),raw=field.value.trim();if(!raw){toast('Önce birkaç dize yaz');field.focus();return}const lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean),clean=lines.map(x=>x.replace(/\s+/g,' ').replace(/[，、]/g,',').replace(/([.!?])\1+/g,'$1')),chorus=clean.slice(0,Math.min(2,clean.length)),verse=clean.slice(2),first=verse.length?verse:clean.slice(0,Math.ceil(clean.length/2)),second=verse.length?verse.slice(Math.ceil(verse.length/2)):clean.slice(Math.ceil(clean.length/2));field.value=['[KITA 1]',...first,'','[NAKARAT]',...chorus,'','[KITA 2]',...second,'','[NAKARAT — TEKRAR]',...chorus].join('\n');document.getElementById('lyricsStatus').textContent='Sözler bölümlere ayrıldı. İlk iki dize nakarat olarak tekrarlandı; tamamını düzenleyebilirsin.';toast('Sözler şarkı formuna yerleştirildi')}
