@@ -46,6 +46,15 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .toast{box-shadow:0 0 24px #8b5cf655,0 8px 30px #0008}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}.studio,.primary{transition:none}}
 
+
+/* Settings: language and theme controls */
+.san-preferences{border-color:#9b7bff77;box-shadow:0 0 24px #8b5cf622,inset 0 1px #ffffff10}
+.san-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.san-theme-option{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;text-align:left;padding:10px;border-radius:13px;border:1px solid var(--line);background:#101626;color:var(--txt);min-height:65px}
+.san-theme-option strong{font-size:12px;align-self:end}.san-theme-option small{font-size:10px;color:var(--muted);align-self:start}
+.san-theme-option .theme-swatch{grid-row:1/3;width:40px;height:40px;border-radius:11px;border:1px solid #ffffff44;box-shadow:0 0 13px currentColor}
+.san-theme-option.active{border-color:var(--neon-cyan,#42e8ff);box-shadow:0 0 0 1px var(--neon-cyan,#42e8ff),0 0 17px #42e8ff2b}
+.theme-swatch.midnight{background:linear-gradient(135deg,#9b7bff,#42e8ff)}.theme-swatch.ocean{background:linear-gradient(135deg,#1768ff,#31e6cf)}.theme-swatch.ruby{background:linear-gradient(135deg,#ff315c,#ff70c8)}.theme-swatch.gold{background:linear-gradient(135deg,#a66b16,#ffe08a)}.theme-swatch.silver{background:linear-gradient(135deg,#78869b,#e4f3ff)}.theme-swatch.light{background:linear-gradient(135deg,#f8fafc,#9b8cff)}
 </style><script type="module" src="https://gradio.s3-us-west-2.amazonaws.com/6.2.0/gradio.js"></script>
 </head>
 <body><main class="app">
@@ -222,6 +231,25 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <section id="projectedit" class="view"><div class="topline"><button class="back" onclick="showView('projects')">←</button><div><div class="eyebrow">Project workspace</div><h2 style="margin:3px 0">Projeyi düzenle</h2></div></div><input id="editId" type="hidden"><div class="field"><label for="editName">Proje adı</label><input id="editName" maxlength="80"></div><div class="editor-grid"><div class="field"><label for="editType">Tür</label><select id="editType"><option>Film</option><option>Anime</option><option>Müzik</option><option>Video</option></select></div><div class="field"><label for="editStyle">Görsel tarz</label><input id="editStyle" maxlength="80"></div></div><div class="field"><label for="editDesc">Açıklama / içerik</label><textarea id="editDesc" maxlength="20000"></textarea></div><div class="field"><label for="editPack">Prodüksiyon çıktısı</label><textarea id="editPack" maxlength="100000" style="min-height:180px"></textarea></div><div class="mutedbox" id="editorDraftStatus">Düzenlemeler otomatik olarak bu cihazda taslak kaydedilir.</div><div class="mutedbox" id="versionInfo">Sürüm geçmişi</div><div id="versionList" class="list" style="margin-top:10px"></div><button class="primary" onclick="saveProjectEdit()">Değişiklikleri kaydet</button><button class="secondary" style="width:100%;margin-top:8px" onclick="showView('projects')">Vazgeç</button></section>
 <section id="settings" class="view">
  <div class="eyebrow">SOUNDANINOT</div><h2>Ayarlar</h2>
+ <div class="card san-preferences" style="margin-top:12px">
+  <div class="section-head"><h2>🌐 Dil ve görünüm</h2><span class="pill">Kişisel tercihler</span></div>
+  <div class="field"><label for="sanLanguage">Uygulama dili</label>
+   <select id="sanLanguage" onchange="saveSanLanguage(this.value)">
+    <option value="tr">Türkçe</option><option value="en">English</option><option value="ar">العربية</option><option value="zh">中文（简体）</option><option value="fr">Français</option><option value="es">Español</option>
+   </select>
+  </div>
+  <p class="small" id="sanLanguageNote">Arayüz dili tercihini seç. Seçimin bu cihazda saklanır.</p>
+  <div class="field"><label>Neon tema renkleri</label>
+   <div class="san-theme-grid">
+    <button type="button" class="san-theme-option" data-theme="midnight" onclick="setSanTheme('midnight')"><i class="theme-swatch midnight"></i><strong>Midnight</strong><small>Mor · Turkuaz</small></button>
+    <button type="button" class="san-theme-option" data-theme="ocean" onclick="setSanTheme('ocean')"><i class="theme-swatch ocean"></i><strong>Ocean</strong><small>Mavi · Cyan</small></button>
+    <button type="button" class="san-theme-option" data-theme="ruby" onclick="setSanTheme('ruby')"><i class="theme-swatch ruby"></i><strong>Ruby</strong><small>Kırmızı · Pembe</small></button>
+    <button type="button" class="san-theme-option" data-theme="gold" onclick="setSanTheme('gold')"><i class="theme-swatch gold"></i><strong>Gold</strong><small>Altın · Amber</small></button>
+    <button type="button" class="san-theme-option" data-theme="silver" onclick="setSanTheme('silver')"><i class="theme-swatch silver"></i><strong>Silver</strong><small>Gümüş · Buz</small></button>
+    <button type="button" class="san-theme-option" data-theme="light" onclick="setSanTheme('light')"><i class="theme-swatch light"></i><strong>Light</strong><small>Açık · Temiz</small></button>
+   </div>
+  </div>
+ </div>
  <div class="card">
   <div class="section-head"><h2>Uygulama</h2></div>
   <p class="small">SoundAniNot · Sürüm 1.9.2</p>
@@ -275,6 +303,20 @@ let projects=loadProjects();
 let selectedType='Film';
 let activeStudio='Film Studio';
 let currentFilmPack=null;
+
+const SAN_THEMES={
+ midnight:{bg:'#090b12',panel:'#121725',panel2:'#1a2233',line:'#283248',muted:'#9aa7bd',txt:'#f4f6fb',accent:'#9b7bff',cyan:'#42e8ff',glow:'#5127a8',pink:'#ff4fd8'},
+ ocean:{bg:'#061018',panel:'#0d1d2a',panel2:'#123044',line:'#1c5063',muted:'#9bb9c7',txt:'#effcff',accent:'#278cff',cyan:'#31e6cf',glow:'#075b85',pink:'#48cfff'},
+ ruby:{bg:'#13080f',panel:'#24101c',panel2:'#351326',line:'#653047',muted:'#c6a0b0',txt:'#fff2f7',accent:'#ff315c',cyan:'#ff70c8',glow:'#8c123c',pink:'#ff70c8'},
+ gold:{bg:'#100d08',panel:'#20190e',panel2:'#302414',line:'#66502a',muted:'#c3b18b',txt:'#fff8e8',accent:'#e7a72f',cyan:'#ffe08a',glow:'#80500d',pink:'#ffc05b'},
+ silver:{bg:'#0b1018',panel:'#171f2b',panel2:'#222e3d',line:'#45576b',muted:'#aebdce',txt:'#f4f8ff',accent:'#aabbd0',cyan:'#d9f2ff',glow:'#506b88',pink:'#b9d7ff'},
+ light:{bg:'#edf2fa',panel:'#ffffff',panel2:'#e4eaf5',line:'#c6d1e2',muted:'#526176',txt:'#172235',accent:'#6652c9',cyan:'#087f9b',glow:'#c7c0ff',pink:'#b53b98'}
+};
+const SAN_LANGS={tr:{note:'Dil tercihin bu cihazda saklanır.'},en:{note:'Your language preference is saved on this device.'},ar:{note:'يتم حفظ تفضيل اللغة على هذا الجهاز.'},zh:{note:'语言偏好将保存在此设备上。'},fr:{note:'Votre préférence linguistique est enregistrée sur cet appareil.'},es:{note:'Tu preferencia de idioma se guarda en este dispositivo.'}};
+function setSanTheme(name){const t=SAN_THEMES[name]||SAN_THEMES.midnight;const root=document.documentElement;Object.entries({bg:t.bg,panel:t.panel,panel2:t.panel2,line:t.line,muted:t.muted,txt:t.txt,accent:t.accent,cyan:t.cyan,glow:t.glow,'neon-violet':t.accent,'neon-cyan':t.cyan,'neon-pink':t.pink}).forEach(([k,v])=>root.style.setProperty('--'+k,v));document.body.style.background=name==='light'?'radial-gradient(ellipse at 8% 0%,#d9d1ff 0,transparent 36%),var(--bg)':'radial-gradient(ellipse at 8% 0%,var(--glow) 0,transparent 34%),radial-gradient(ellipse at 100% 18%,#064f6480 0,transparent 32%),var(--bg)';document.querySelectorAll('.san-theme-option').forEach(b=>b.classList.toggle('active',b.dataset.theme===name));try{localStorage.setItem('san_theme',name)}catch(e){}}
+function saveSanLanguage(code){const lang=SAN_LANGS[code]?code:'tr';try{localStorage.setItem('san_language',lang)}catch(e){}document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';const note=document.getElementById('sanLanguageNote');if(note)note.textContent=SAN_LANGS[lang].note;toast('Dil tercihi kaydedildi');}
+function initSanPreferences(){let lang='tr',theme='midnight';try{lang=localStorage.getItem('san_language')||'tr';theme=localStorage.getItem('san_theme')||'midnight'}catch(e){}const select=document.getElementById('sanLanguage');if(select){select.value=SAN_LANGS[lang]?lang:'tr';saveSanLanguage(select.value)}setSanTheme(theme);}
+
 function makeId(){return (globalThis.crypto&&typeof crypto.randomUUID==='function')?crypto.randomUUID():`acs-${Date.now()}-${Math.random().toString(36).slice(2,10)}`}
 function sanitizeProject(p){const validTypes=['Film','Anime','Müzik','Video'];const cleanText=(v,max)=>typeof v==='string'?v.slice(0,max):'';const versions=Array.isArray(p.versions)?p.versions.slice(-20).filter(v=>v&&typeof v==='object'&&!Array.isArray(v)).map(v=>({name:cleanText(v.name,160),type:validTypes.includes(v.type)?v.type:'Film',desc:cleanText(v.desc,20000),style:cleanText(v.style,120),pack:cleanText(v.pack,100000),savedAt:cleanText(v.savedAt,40)})):[];return {id:typeof p.id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(p.id)?p.id:makeId(),name:cleanText(p.name,160)||'İsimsiz proje',type:validTypes.includes(p.type)?p.type:'Film',desc:cleanText(p.desc,20000),style:cleanText(p.style,120),pack:cleanText(p.pack,100000),date:cleanText(p.date,40),createdAt:cleanText(p.createdAt,40),updatedAt:cleanText(p.updatedAt,40),schemaVersion:1,archived:p.archived===true,versions,sourcePackId:cleanText(p.sourcePackId,80),duration:cleanText(p.duration,40),genre:cleanText(p.genre,80),packKind:cleanText(p.packKind,40)}}
 function loadProjects(){
@@ -709,6 +751,7 @@ function importTimeline(event){const file=event.target.files?.[0];if(!file)retur
 function clearTimeline(){if(!confirm('Tüm klipler zaman çizelgesinden kaldırılsın mı? Medya dosyaları korunur.'))return;if(persistTimeline({...timelineState,clips:[],captions:[]})){renderTimeline();document.getElementById('timelinePreview').classList.add('hidden');if(timelinePreviewUrl)URL.revokeObjectURL(timelinePreviewUrl);timelinePreviewUrl=null;toast('Zaman çizelgesi temizlendi')}}
 
 renderProjects();
+initSanPreferences();
 if(window.SANCloud)SANCloud.init();
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker registration failed:',err)));
