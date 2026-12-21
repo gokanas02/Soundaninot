@@ -207,7 +207,7 @@ input[type=range]{accent-color:#b477ff}
  <div class="field"><label for="animePersonality">Kişilik ve davranış</label><textarea id="animePersonality" maxlength="2000" placeholder="Güçlü yönleri, kusurları, beden dili, konuşma tarzı..."></textarea></div>
  <div class="field"><label for="animeArc">Geçmiş ve karakter dönüşümü</label><textarea id="animeArc" maxlength="3000" placeholder="Geçmişindeki belirleyici olay, hedefi, korkusu ve hikâye boyunca değişimi..."></textarea></div>
  <div class="field"><label for="animeStyle">Animasyon / çizim stili</label><select id="animeStyle"><option>2D Japon anime · sinematik</option><option>2D cel shading · klasik</option><option>Modern anime · detaylı arka plan</option><option>3D anime · toon shading</option><option>Chibi · stilize</option><option>Manga mürekkep çizimi</option></select></div>
- <div class="card" style="margin:12px 0"><div class="eyebrow">CHARACTER REFERENCE · GIF / IMAGE</div><div class="field"><label for="animeGifFile">Karakter görseli veya animasyonlu GIF</label><input id="animeGifFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp"></div><div class="small">GIF animasyonu önizlenir ve karakter kaydedildiğinde Medya Kütüphanesine eklenir. En fazla 20 MB.</div><div id="animeGifPreview" class="asset-card" style="display:none;margin-top:10px"></div></div>
+ <div class="card" style="margin:12px 0"><div class="eyebrow">CHARACTER REFERENCE · GIF / IMAGE</div><div class="field"><label for="animeGifFile">Karakter görseli veya animasyonlu GIF</label><input id="animeGifFile" type="file" accept="image/gif,image/png,image/jpeg,image/webp"></div><div class="row" style="margin-top:8px"><button type="button" class="secondary" onclick="pasteAnimeGifFromClipboard()">Panodan yapıştır</button><button type="button" class="secondary" onclick="document.getElementById('animeGifFile').click()">Dosya / Fotoğraflar</button></div><div id="animeGifPasteTarget" tabindex="0" role="button" aria-label="Görseli buraya yapıştır" onpaste="handleAnimeGifPaste(event)" style="border:1px dashed var(--line);border-radius:12px;padding:14px;margin-top:8px;text-align:center;color:var(--muted)">Kopyaladığın görseli buraya dokunup Yapıştır seçeneğiyle ekleyebilirsin.</div><div class="small">GIF animasyonu önizlenir ve karakter kaydedildiğinde Medya Kütüphanesine eklenir. En fazla 20 MB. iPhone'da panodan erişim için yapıştırma izni istenebilir.</div><div id="animeGifPreview" class="asset-card" style="display:none;margin-top:10px"></div></div>
  <button class="primary" onclick="buildAnimeBible()">✧ Karakter dosyasını oluştur</button>
  <div class="section-head"><h2>Karakter kimlik dosyası</h2><span class="small" id="animeStatus">Henüz oluşturulmadı</span></div>
  <div id="animeOutput" class="output">Karakter bilgilerini girerek kimlik dosyası oluştur.</div>
@@ -477,6 +477,27 @@ function downloadStoryboardCSV(){if(!currentStoryboardPack)return toast('Önce s
 function saveStoryboardProject(){if(projects.length>=500)return toast('En fazla 500 proje saklanabilir.');if(!currentStoryboardPack)return toast('Önce storyboard oluştur');if(projects.some(p=>p.sourcePackId===currentStoryboardPack.id))return toast('Bu storyboard zaten kaydedilmiş');const f=currentStoryboardPack.inputs,now=new Date().toISOString();const project={id:makeId(),sourcePackId:currentStoryboardPack.id,name:f.name+' — Storyboard',type:'Film',desc:f.scene,style:f.mood,date:new Date().toLocaleDateString('tr-TR'),genre:'Storyboard',pack:currentStoryboardPack.text,packKind:'storyboard',createdAt:now,updatedAt:now,schemaVersion:1,archived:false,versions:[]};if(persistProjects([project,...projects])){toast('Storyboard projelere kaydedildi');showView('projects')}}
 
 let animeGifPreviewUrl=null;
+function setAnimeGifFromBlob(blob,name){
+ if(!blob||!['image/gif','image/png','image/jpeg','image/webp'].includes(blob.type)||blob.size>20*1024*1024){toast('Panoda desteklenen bir görsel bulunamadı veya dosya 20 MB sınırını aşıyor.');return false}
+ const file=new File([blob],name||('anime-reference.'+(blob.type==='image/gif'?'gif':blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg')),{type:blob.type,lastModified:Date.now()});
+ const input=document.getElementById('animeGifFile'),dt=new DataTransfer();dt.items.add(file);input.files=dt.files;previewAnimeGif();toast('Görsel panodan eklendi');return true;
+}
+async function pasteAnimeGifFromClipboard(){
+ try{
+  if(!navigator.clipboard?.read)throw new Error('Bu tarayıcı panodan doğrudan okumayı desteklemiyor. Aşağıdaki alana dokunup basılı tutarak Yapıştır seçeneğini kullan.');
+  const items=await navigator.clipboard.read();
+  for(const item of items){
+   const type=item.types.find(t=>['image/gif','image/png','image/jpeg','image/webp'].includes(t));
+   if(type){setAnimeGifFromBlob(await item.getType(type),'clipboard.'+(type==='image/gif'?'gif':type==='image/png'?'png':type==='image/webp'?'webp':'jpg'));return}
+  }
+  throw new Error('Panoda görsel bulunamadı. Önce bir GIF veya görsel kopyala.');
+ }catch(e){toast(e.message||'Panoya erişilemedi. Yapıştırma alanını kullan.')}
+}
+function handleAnimeGifPaste(event){
+ const items=event.clipboardData?.items||[];
+ for(const item of items){if(item.kind==='file'&&item.type.startsWith('image/')){const blob=item.getAsFile();if(blob&&setAnimeGifFromBlob(blob,blob.name||'pasted-image.'+(blob.type==='image/gif'?'gif':'png'))){event.preventDefault();return}}}
+ toast('Panoda yapıştırılabilir görsel bulunamadı.');
+}
 function previewAnimeGif(){
  const file=document.getElementById('animeGifFile')?.files?.[0],box=document.getElementById('animeGifPreview');if(!box)return;
  if(animeGifPreviewUrl){URL.revokeObjectURL(animeGifPreviewUrl);animeGifPreviewUrl=null}box.replaceChildren();box.style.display='none';if(!file)return;
