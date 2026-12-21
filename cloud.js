@@ -7,6 +7,8 @@
   function status(message, ok){
     const el=$("sanCloudStatus"); if(!el)return;
     el.textContent=message; el.style.color=ok===false?"#ff9b9b":"#9fe3c1";
+    const banner=document.getElementById("sanModeBanner");
+    if(banner)banner.textContent=message;
   }
   function getClient(){
     if(client)return client;
@@ -39,9 +41,9 @@
       const merged=[...map.values()];
       if(merged.length && typeof persistProjects==="function")persistProjects(merged);
       status("Bulut eşitlemesi tamamlandı. "+merged.length+" proje senkronize edildi.",true);
-      await pushAll();
     }catch(e){console.error("SAN cloud pull:",e);status("Bulut okuma hatası: "+(e.message||e),false)}
     finally{syncing=false}
+    if(user)await pushAll();
   }
   async function pushAll(){
     if(!user||syncing)return;
