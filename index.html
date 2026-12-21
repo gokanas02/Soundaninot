@@ -355,8 +355,38 @@ function selectLook(el){document.querySelectorAll('#lookchips .chip').forEach(x=
 function filmInputs(){return {name:document.getElementById('filmName').value.trim()||'İsimsiz Film',genre:document.getElementById('filmGenre').value,duration:document.getElementById('filmDuration').value,idea:document.getElementById('filmIdea').value.trim(),look:selectedLook}}
 function filmFingerprint(f){return JSON.stringify({name:f.name,genre:f.genre,duration:f.duration,idea:f.idea,look:f.look})}
 function filmHeader(f){return `${f.name.toUpperCase()}\n${f.genre} · ${f.duration} · ${f.look}\n${'='.repeat(48)}\n\nHİKÂYE FİKRİ\n${f.idea||'Henüz hikâye fikri girilmedi.'}\n\n`}
+function makeScreenplayDraft(f){
+ const idea=f.idea.trim();
+ const short=f.duration.includes('3–5')||f.duration.includes('5–10');
+ const beats=short?[
+ ['01 · AÇILIŞ','Mekânı ve ana karakteri güçlü bir görüntüyle tanıt.'],
+ ['02 · İHTİYAÇ','Karakterin hedefini ve eksikliğini davranışla göster.'],
+ ['03 · TETİKLEYİCİ OLAY','Düzeni bozan olay gerçekleşir; artık karar vermesi gerekir.'],
+ ['04 · KARAR','Karakter ilk önemli seçimini yapar.'],
+ ['05 · ÇATIŞMA','Engel büyür; ilk yöntem başarısız olur ve bedel görünür.'],
+ ['06 · DORUK','Karakter temel korkusuyla yüzleşip belirleyici eylemi yapar.'],
+ ['07 · SONUÇ','Seçimin sonucu ve karakterdeki değişim gösterilir.']
+ ]:[
+ ['01 · AÇILIŞ','Dünyayı, atmosferi ve hikâyenin ana sorusunu kur.'],
+ ['02 · GÜNDELİK DÜZEN','Baş karakterin arzusunu, eksikliğini ve alışkanlığını göster.'],
+ ['03 · TETİKLEYİCİ OLAY','Düzeni bozan olay ana hedefi ortaya çıkarır.'],
+ ['04 · TEREDDÜT','Karakter değişime direnir; risk ve bedel belirginleşir.'],
+ ['05 · İLK EŞİK','Karakter karar verir ve ana çatışmaya girer.'],
+ ['06 · İLK ENGELLER','Karşı güçler ve yan karakterler hedefi zorlaştırır.'],
+ ['07 · İLİŞKİLER','İlişkiler derinleşir; yeni bilgi varsayımları değiştirir.'],
+ ['08 · ORTA NOKTA','Büyük bir başarı veya kayıp oyunun kurallarını değiştirir.'],
+ ['09 · BEDEL','Yanlış kararın sonuçları ortaya çıkar.'],
+ ['10 · EN DÜŞÜK AN','Hedef imkânsız görünür; karakter kusuruyla yüzleşir.'],
+ ['11 · YENİ KARAR','Karakter eski yöntemini bırakır.'],
+ ['12 · DORUK','Ana çatışma, karakterin seçimiyle çözülür.'],
+ ['13 · KAPANIŞ','Yeni düzen ve karakterin değişimi son görüntüyle anlatılır.']
+ ];
+ const sceneText=beats.map(x=>x[0]+'\nAKSİYON: '+x[1]+'\nMEKÂN / ZAMAN: [Belirlenecek]\nDİYALOG: [Karakterin amacını ve alt metni taşıyan doğal konuşma]\nGEÇİŞ: [Sonraki sahneye görsel veya işitsel bağ]').join('\n\n');
+ return 'SOUNDANINOT · İLK SENARYO TASLAĞI\n'+f.name+'\n'+f.genre+' · '+f.duration+' · '+f.look+'\n'+'='.repeat(48)+'\n\nHİKÂYE FİKRİ\n'+idea+'\n\nLOGLINE\nBir karakter, bu fikrin merkezindeki hedefe ulaşmaya çalışırken temel engelle yüzleşir. Sonucu, doruk noktasında vereceği karar belirler.\n\nSAHNE SAHNE TASLAK\n'+sceneText+'\n\nDÜZENLEME ALANI\nAna karakter: [İsim, yaş, hedef]\nKarşı güç: [Kişi, kurum veya iç çatışma]\nDünya: [Yer ve zaman]\nFinal: [İstenen sonuç ve duygu]\n\nSONRAKİ ÜRETİM AŞAMALARI\n1. Karakterlerin görsel kimliğini oluştur.\n2. Sahne diyaloglarını tamamla.\n3. Storyboard karelerini hazırla.\n4. Görsel/video motoruna aktarılacak planları oluştur.\n5. Kurgu, ses ve müzikle eseri birleştir.\n\nDURUM: Bu, fikre göre hazırlanmış düzenlenebilir bir senaryo iskeletidir. Henüz tam diyaloglu AI senaryosu veya video üretimi değildir.';
+}
+
 function buildFilmPack(kind){const f=filmInputs();if(!f.idea){toast('Önce hikâye fikrini yaz');return}let body='';
-if(kind==='story') body=`LOGLINE\n[Baş karakter] [hedefine] ulaşmaya çalışırken [temel engel] ile yüzleşir; başarısız olursa [sonuç] gerçekleşir.\n\nKISA ÖZET\nBaşlangıç: Dünyayı, ana karakteri ve eksik olan şeyi tanıt.\nGelişme: Karakteri geri dönüşü zor bir karara zorlayan çatışmayı büyüt.\nFinal: Karakterin seçiminin bedelini ve hikâyenin duygusal sonucunu göster.\n\nÜÇ PERDELİ YAPI\n1. PERDE — Kurulum (%0–25): Açılış görüntüsü, karakterin ihtiyacı, tetikleyici olay.\n2. PERDE — Çatışma (%25–75): Engeller, yükselen risk, orta nokta dönüşü, en düşük an.\n3. PERDE — Çözüm (%75–100): Son karar, doruk noktası, kapanış görüntüsü.\n\nYAZAR NOTU\nHer sahne karakterin hedefini, çatışmasını veya dönüşümünü ilerletmeli.`;
+if(kind==='story') body=makeScreenplayDraft(f);
 if(kind==='characters') body=`ANA KARAKTER DOSYASI\nAd: [İsim]\nYaş aralığı: [Belirle]\nHikâyedeki rol: Baş karakter\nDış hedef: [Somut hedef]\nİç ihtiyaç: [Duygusal değişim]\nKorku / kusur: [Kararı zorlaştıran özellik]\nMotivasyon: [Neden şimdi?]\n\nGÖRSEL SÜREKLİLİK KİMLİĞİ\nYüz: [Yüz biçimi, göz, belirgin işaretler]\nSaç: [Renk, kesim, doku]\nKıyafet: [Ana kostüm ve renkler]\nAksesuar: [Sabit aksesuar]\nBeden dili: [Duruş ve hareket]\nSes: [Tını, tempo, konuşma biçimi]\n\nSÜREKLİLİK KURALI\nTüm sahnelerde aynı yüz, saç, yaş, vücut oranı ve kostüm korunmalı. Değişiklikler yalnızca senaryoda gerekçelendirilmeli.\n\nYAN KARAKTERLER\nHer biri için hedef, çatışma, ilişki ve görsel ayırt edici özellik belirle.`;
 if(kind==='scenes') body=`SAHNE DÖKÜMÜ — ÖNERİLEN İSKELET\n\n01 · AÇILIŞ GÖRÜNTÜSÜ\nMekân/zaman: Hikâyenin dünyasını tanıtan güçlü görsel.\nDramatik amaç: Tonu ve temel soruyu kur.\n\n02 · KARAKTERİN GÜNLÜĞÜ\nMekân/zaman: Ana karakterin olağan düzeni.\nDramatik amaç: Eksikliği ve arzuyu göster.\n\n03 · TETİKLEYİCİ OLAY\nDramatik amaç: Karakteri harekete geçmeye zorla.\n\n04 · İLK KARAR\nDramatik amaç: Geri dönüşü zor seçimi yaptır.\n\n05 · ENGEL VE BEDEL\nDramatik amaç: Riski yükselt, yeni bilgi açığa çıkar.\n\n06 · DÖNÜM NOKTASI\nDramatik amaç: Karakterin bakışını veya hedefini değiştir.\n\n07 · DORUK NOKTASI\nDramatik amaç: Ana çatışmayı en yüksek basınca taşı.\n\n08 · KAPANIŞ GÖRÜNTÜSÜ\nDramatik amaç: Açılışla görsel/duygusal bağ kur ve değişimi göster.\n\nNot: Sahne sayısı ve süreleri seçilen film uzunluğuna göre genişletilmeli.`;
 if(kind==='shots') body=`ÇEKİM LİSTESİ ŞABLONU\n\nPLAN 01 — ESTABLISHING WIDE\nKadraj: Geniş / mekânı tanıtan. Lens: 24 mm eşdeğeri. Hareket: Yavaş dolly veya sabit. Işık: Mekânın doğal ana ışığı. Amaç: Coğrafya ve atmosfer.\n\nPLAN 02 — MEDIUM CHARACTER\nKadraj: Bel plan. Lens: 35–50 mm. Hareket: Kontrollü takip. Işık: Yumuşak key, hafif backlight. Amaç: Karakteri mekâna yerleştirmek.\n\nPLAN 03 — CLOSE-UP\nKadraj: Yakın plan. Lens: 85 mm. Hareket: Çok hafif push-in. Işık: Gözlerde catchlight, kontrollü gölge. Amaç: Duygusal tepki.\n\nPLAN 04 — DETAIL INSERT\nKadraj: Detay. Lens: Makro/uzun odak. Hareket: Sabit. Amaç: Hikâye ipucu.\n\nPLAN 05 — REACTION / REVERSE\nKadraj: Omuz üstü veya karşı açı. Eksen ve bakış yönünü koru.\n\nSÜREKLİLİK KONTROLÜ\n180 derece kuralı, ekran yönü, göz çizgisi, ışık yönü, kostüm ve obje konumları her çekimde kontrol edilmeli.`;
