@@ -185,7 +185,33 @@
  <button class="secondary danger" style="width:100%" onclick="clearTimeline()">Zaman çizelgesini temizle</button>
 </section>
 <section id="projectedit" class="view"><div class="topline"><button class="back" onclick="showView('projects')">←</button><div><div class="eyebrow">Project workspace</div><h2 style="margin:3px 0">Projeyi düzenle</h2></div></div><input id="editId" type="hidden"><div class="field"><label for="editName">Proje adı</label><input id="editName" maxlength="80"></div><div class="editor-grid"><div class="field"><label for="editType">Tür</label><select id="editType"><option>Film</option><option>Anime</option><option>Müzik</option><option>Video</option></select></div><div class="field"><label for="editStyle">Görsel tarz</label><input id="editStyle" maxlength="80"></div></div><div class="field"><label for="editDesc">Açıklama / içerik</label><textarea id="editDesc" maxlength="20000"></textarea></div><div class="field"><label for="editPack">Prodüksiyon çıktısı</label><textarea id="editPack" maxlength="100000" style="min-height:180px"></textarea></div><div class="mutedbox" id="editorDraftStatus">Düzenlemeler otomatik olarak bu cihazda taslak kaydedilir.</div><div class="mutedbox" id="versionInfo">Sürüm geçmişi</div><div id="versionList" class="list" style="margin-top:10px"></div><button class="primary" onclick="saveProjectEdit()">Değişiklikleri kaydet</button><button class="secondary" style="width:100%;margin-top:8px" onclick="showView('projects')">Vazgeç</button></section>
-<section id="settings" class="view"><div class="eyebrow">Preferences</div><h2>Ayarlar</h2><div class="card"><div class="section-head"><h2>Hesap ve çalışma alanı</h2></div><p class="small">SoundAniNot (SAN) · Sürüm 1.9.0</p><div class="mutedbox">Bu istemci verileri bu tarayıcıda saklar. v1.1 ile maliyet defteri işlemleri aynı üretim işi satırında kilitlenerek eşzamanlı tekrar denemelerde yarış koşullarına karşı güçlendirildi; takvim ayı doğrulaması ve tutarsız rezervasyon korumaları eklendi. İş kuyruğu ve yerel özel depolama hâlâ dağıtım öncesi altyapıdır; maliyet modülü henüz üretim API akışına bağlanmadı. Sağlayıcıların gerçek üretim akışı, bulut depolama ve dağıtım doğrulaması tamamlanmadığı için üretim henüz etkin değil. Kullanıcı hesabı, bulut senkronizasyonu ve ödeme sistemi etkin değildir. Medya Kütüphanesi dosyaları IndexedDB içinde yalnızca bu cihazda tutar; proje JSON yedeği medya dosyalarını içermez.</div></div><div class="card" style="margin-top:12px"><h3 style="margin-top:0">AI servis bağlantıları</h3><p class="small">Runway · Film / anime / video · ElevenLabs Music</p><span class="pill">Sunucu adaptörleri hazır · bağlantı bekleniyor</span></div></section>
+<section id="settings" class="view">
+ <div class="eyebrow">SOUNDANINOT</div><h2>Ayarlar</h2>
+ <div class="card">
+  <div class="section-head"><h2>Uygulama</h2></div>
+  <p class="small">SoundAniNot · Sürüm 1.9.1</p>
+  <p class="small">Film, anime, müzik ve video projelerini oluşturup düzenlemek için çalışma alanın.</p>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div class="section-head"><h2>Projelerin ve yedeklerin</h2></div>
+  <p class="small">Projelerin bu cihazdaki tarayıcıda saklanır. Telefon veya tarayıcı değiştirirken yedek indirip yeni cihazda içe aktar.</p>
+  <div class="row">
+   <button class="primary" onclick="exportBackup()">Projelerimi yedekle</button>
+   <button class="secondary" onclick="document.getElementById('settingsBackupFile').click()">Yedekten geri yükle</button>
+   <input id="settingsBackupFile" class="hidden" type="file" accept="application/json,.json" onchange="importBackup(event)">
+  </div>
+  <div class="mutedbox" style="margin-top:10px">Not: Proje yedeği metinleri ve proje bilgilerini içerir; Medya Kütüphanesi'ndeki büyük ses, video ve görsel dosyalarını içermez. Önemli medya dosyalarının orijinallerini ayrıca sakla.</div>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div class="section-head"><h2>AI üretim durumu</h2></div>
+  <p class="small">Şarkı, film, anime ve video üretimi için dış AI servis bağlantıları gerekir. Bu sürümde sağlayıcı hesapları uygulamaya bağlanmış değildir; bu nedenle burada otomatik üretim etkin görünmez. Haricî servis üzerinden üretim başlatılabilir.</p>
+  <span class="pill">Bağlantı kurulması gerekiyor</span>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <div class="section-head"><h2>Gizlilik</h2></div>
+  <p class="small">Projeler ve medya dosyaları bu cihazda tutulur. Tarayıcı verilerini temizlemek kayıtları silebilir. Kayıtlarını korumak için düzenli yedek al.</p>
+ </div>
+</section>
 </main>
 <nav class="nav" aria-label="Ana gezinme"><div class="navinner"><button class="active" data-view="home" onclick="showView('home')"><b>⌂</b>Ana sayfa</button><button data-view="projects" onclick="showView('projects')"><b>▤</b>Projeler</button><button data-view="create" onclick="showView('create')"><b>＋</b>Oluştur</button><button data-view="filmtools" onclick="showView('filmtools')"><b>🎬</b>Film Pro</button><button data-view="mediaVault" onclick="showView('mediaVault')"><b>▧</b>Medya</button><button data-view="settings" onclick="showView('settings')"><b>⚙</b>Ayarlar</button></div></nav><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
