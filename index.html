@@ -139,7 +139,7 @@ input[type=range]{accent-color:#b477ff}
  <div class="field"><label for="songInstruments">Enstrümanları özelleştir</label><input id="songInstruments" maxlength="400" placeholder="Bağlama, keman, ney, yaylılar, davul..."></div>
 
 
- <div class="field"><label for="songLyrics">Sözler (kendi yazdığın veya düzenlediğin)</label><textarea id="songLyrics" maxlength="5000" placeholder="Buraya birkaç dize yaz. Sözlerini daha sonra değiştirebilirsin..."></textarea></div><div class="row"><button class="secondary" onclick="arrangeLyricsLocal()">Sözleri şarkı formuna yerleştir</button><button class="secondary" onclick="clearLyricsDraft()">Söz alanını temizle</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="arrangeLyricsAndStartSong()">♫ Sözleri düzenle ve hemen şarkıya dönüştür</button><div class="small" id="lyricsStatus" aria-live="polite">Söz düzenleme aracı cihazında çalışır; yazdığın ifadeleri korur.</div>
+ <div class="field"><label for="songLyrics">Sözler (kendi yazdığın veya düzenlediğin)</label><textarea id="songLyrics" maxlength="5000" placeholder="Buraya birkaç dize yaz. Sözlerini daha sonra değiştirebilirsin..."></textarea></div><div class="row"><button class="secondary" onclick="arrangeLyricsLocal()">Sözleri şarkı formuna yerleştir</button><button class="secondary" onclick="clearLyricsDraft()">Söz alanını temizle</button></div><div class="small" id="lyricsStatus" aria-live="polite">Söz düzenleme aracı cihazında çalışır; yazdığın ifadeleri korur.</div>
  <div class="card" style="margin-top:14px;border:1px solid var(--line)">
   <div class="eyebrow">SAN BESTE ATÖLYESİ · YEREL</div>
   <h3 style="margin:6px 0">Yerel araçla beste ve şarkı sözü tasarla</h3>
@@ -150,9 +150,7 @@ input[type=range]{accent-color:#b477ff}
   <div class="small" id="aceStepStatus" role="status" aria-live="polite">Yerel Beste Atölyesi hazır.</div><div id="sanGeneratedSong" style="margin-top:12px"></div>
 
  </div>
- <div class="mutedbox">Bu araç beste, akor, melodi rehberi ve şarkı sözü üretir; ses kaydı oluşturmaz.</div>
- <div class="row"><button class="primary" id="playMelodyBtn" onclick="playLocalMelody()">▶ Melodi taslağını çal</button><button class="secondary" id="stopMelodyBtn" onclick="stopLocalMelody()" disabled>■ Durdur</button><button class="secondary" onclick="downloadLocalMelody()">WAV indir</button></div>
- <div class="small" id="melodyStatus" aria-live="polite">Henüz melodi üretilmedi.</div>
+ 
  <button class="primary" onclick="buildSongPack()">♫ Şarkı üretim dosyasını oluştur</button>
  <div class="section-head"><h2>Beste ve söz dosyası</h2><span class="small" id="songStatus">Henüz oluşturulmadı</span></div><div id="songOutput" class="output">Eser bilgilerini girip üretim dosyasını oluştur.</div>
  <div class="row"><button class="secondary" onclick="copyTextOutput('songOutput')">Kopyala</button><button class="secondary" onclick="downloadTextOutput('songOutput','SAN-song-plan.txt')">Dosyayı indir</button></div>
