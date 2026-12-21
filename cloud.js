@@ -85,5 +85,4 @@
     }catch(e){status("Supabase başlatılamadı: "+(e.message||e),false)}
   }
   window.SANCloud={init,scheduleSync,sendLink,signOut,manualSync:()=>pullAndMerge()};
-  document.addEventListener("DOMContentLoaded",init);
 })();
