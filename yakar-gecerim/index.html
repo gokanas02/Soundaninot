@@ -27,6 +27,38 @@
 .editor-transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .editor-transport .btn{padding:8px 11px}
 @media(max-width:430px){.scrub-wrap{grid-template-columns:42px 1fr 42px;padding:7px}.scrub-wrap output{font-size:10px}}
+/* CapCut-inspired editing workspace; original YG logo retained */
+#edit>.panel{background:#101114;border:1px solid #292a30;border-radius:20px;box-shadow:0 12px 38px #0008;padding:14px;color:#f7f7f8}
+#edit>.panel>h2{font-size:22px;letter-spacing:-.03em}
+#edit>.panel>.muted,#edit .note{color:#a4a5ad}
+#edit .btn{background:#24252b;border:1px solid #3b3c43;color:#f6f6f7;box-shadow:none;border-radius:11px}
+#edit .btn.primary{background:#f4f4f5;color:#111216;border:0;box-shadow:none}
+#edit .field input,#edit .field select,#edit .field textarea{background:#1a1b20;border:1px solid #383941;border-radius:11px;color:#fff}
+#edit .editor-workspace{background:#08090b;border:1px solid #303137;border-radius:17px;padding:10px;margin-top:12px}
+#edit .editor-preview-wrap{display:grid;place-items:center;min-height:210px;background:#050506;border-radius:13px;overflow:hidden}
+#edit .video{display:block;width:auto;max-width:100%;height:min(48vh,460px);max-height:460px;aspect-ratio:9/16;object-fit:contain;background:#050506;border:0;border-radius:0;margin:0}
+#edit .preview-text{z-index:2}#edit .preview-overlay{z-index:1}
+#edit .timeline-head{padding:8px 2px 2px;color:#f4f4f5}
+#edit .timeline-ruler{color:#777983}
+#edit .scrub-wrap{background:#17181d;border-color:#33343b}
+#edit .scrub-wrap input{accent-color:#f3f3f4}
+#edit .editor-transport{padding-bottom:8px;border-bottom:1px solid #292a30}
+#edit .timeline-lanes{gap:7px;margin-top:10px}
+#edit .lane-label{color:#a3a4ab;font-weight:700;font-size:9px}
+#edit .lane-track{height:34px;background:#1b1c21;border-color:#303139;border-radius:8px}
+#edit .lane-clip{border-radius:6px;font-weight:700}
+#edit .audio-clip{background:repeating-linear-gradient(90deg,#26b6c9,#26b6c9 5px,#18899d 6px,#18899d 9px);color:#061b20}
+#edit .text-clip{background:repeating-linear-gradient(90deg,#8258df,#8258df 14px,#6842bd 15px,#6842bd 18px)}
+#edit .overlay-clip{background:repeating-linear-gradient(90deg,#d69a38,#d69a38 18px,#ad762a 19px,#ad762a 22px)}
+#edit .editor-toolbar{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));z-index:12;grid-template-columns:repeat(7,minmax(0,1fr));background:rgba(22,23,27,.97);backdrop-filter:blur(16px);border:1px solid #393a41;border-radius:15px;box-shadow:0 8px 30px #000a;margin:14px 0 10px;padding:6px;gap:3px}
+#edit .editor-tool{color:#b7b8bf;font-size:21px;padding:8px 1px;border-radius:10px}
+#edit .editor-tool small{font-size:9px;color:inherit}
+#edit .editor-tool.active{background:#34353b;color:#fff}
+#edit .editor-panel{background:#191a1f;border-color:#35363d;border-radius:15px}
+#edit .editor-panel h3{font-size:16px}
+#edit .multitrack{background:#17181d;border-color:#303139}
+#edit .timeline{background:#25262c}
+@media(max-width:760px){#edit>.panel{padding:10px}#edit .video{height:min(43vh,390px)}#edit .editor-toolbar{bottom:calc(82px + env(safe-area-inset-bottom))}#edit .editor-tool{font-size:18px}#edit .editor-tool small{font-size:8px}}
 </style></head><body><main class="app">
 <header class="top"><div><div class="brand">🔥 YG <b>YAKAR GEÇERİM</b></div><div class="eyebrow">AI CREATIVE STUDIO · PRO</div></div><div class="pill">✦ STUDIO</div></header>
 <section class="hero"><div><div class="eyebrow">ÜRETİM · ANALİZ · KURGU · YAYIN</div><h1>Fikrini esere dönüştür.</h1><p>Müzik, video, görsel ve YouTube içerik iş akışların için tek bir yaratıcı merkez.</p></div><div class="pill">iPhone için optimize</div></section>
@@ -60,9 +92,7 @@
 <section id="photo" class="view hidden"><div class="panel"><h2>✦ Fotoğraf Düzenleyici</h2><p class="muted">Fotoğraf seç, görünümünü ayarla ve düzenlenmiş görüntüyü kaydet.</p><div class="field"><label for="photoFile">Fotoğraf ekle</label><input id="photoFile" type="file" accept="image/*"></div><img id="photoPreview" style="display:none;width:100%;max-height:460px;object-fit:contain;border-radius:16px;background:#050611"><div class="field"><label for="photoFilter">Görünüm</label><select id="photoFilter"><option value="none">Orijinal</option><option value="contrast(1.15) saturate(1.2)">Canlı renk</option><option value="brightness(1.12) contrast(1.08)">Parlak</option><option value="grayscale(1)">Siyah beyaz</option><option value="sepia(.35) saturate(1.15)">Sıcak ton</option></select></div><div class="field"><label for="photoBrightness">Parlaklık</label><input id="photoBrightness" type="range" min="50" max="150" value="100"></div><div class="field"><label for="photoContrast">Kontrast</label><input id="photoContrast" type="range" min="50" max="160" value="100"></div><button class="btn primary" id="savePhoto">Düzenlenmiş fotoğrafı indir</button><p class="note">Bu ilk düzenleyici temel filtre ve ayarları cihazında uygular; gelişmiş AI rötuşu henüz bağlı değil.</p></div></section>
 <section id="edit" class="view hidden"><div class="panel"><h2>✂ Düzenle</h2><p class="muted">Videonu ekle; kes veya kırp, efekt seç, videonun sesini MP3 olarak çıkar ya da MP4 olarak dışa aktar.</p><div class="row" style="margin:14px 0"><button class="btn primary" type="button" id="editCutJump">✂ Kes / Kırp</button><button class="btn" type="button" id="editMp3Jump">♫ MP3 çıkar</button><button class="btn" type="button" id="editExportJump">↓ MP4 dışa aktar</button></div>
 <div class="field"><label for="media">Videonu ekle</label><button class="btn primary" type="button" id="addVideoBtn" style="width:100%;min-height:58px;font-size:17px">＋ Video ekle</button><input id="media" type="file" accept="video/*" multiple hidden><p class="note">Video seçtiğinde doğrudan kurgu ekranında açılır.</p></div>
-<div class="panel multitrack"><h3>Çok Katmanlı Medya Alanı</h3><p class="note">Birden fazla video, fotoğraf ve ses dosyası ekleyerek katmanlarını sırala.</p><div class="field"><label for="layerFiles">Galeri / Dosyalar'dan medya ekle</label><input id="layerFiles" type="file" accept="video/*,audio/*,image/*" multiple></div><div id="trackList" class="track-list"><div class="gallery-empty">Henüz katman eklenmedi.</div></div><div class="row"><button class="btn" id="clearTracks">Katmanları temizle</button><span id="trackStatus" class="note">0 katman</span></div></div><div class="field"><label for="start">Başlangıç saniyesi</label><input id="start" type="number" min="0" step="0.1" value="0"></div><div class="field"><label for="end">Bitiş saniyesi</label><input id="end" type="number" min="0" step="0.1" placeholder="Video süresi"></div><div class="editor-toolbar" aria-label="Kurgu araçları">
-<button class="editor-tool active" data-tool="trim">✂<small>Düzenle</small></button><button class="editor-tool" data-tool="audio">♫<small>Ses</small></button><button class="editor-tool" data-tool="text">T<small>Metin</small></button><button class="editor-tool" data-tool="effects">✦<small>Efektler</small></button><button class="editor-tool" data-tool="overlay">▧<small>Bindirme</small></button><button class="editor-tool" data-tool="captions">▤<small>Yazılar</small></button><button class="editor-tool" data-tool="filters">◉<small>Filtreler</small></button>
-</div>
+<div class="panel multitrack"><h3>Çok Katmanlı Medya Alanı</h3><p class="note">Birden fazla video, fotoğraf ve ses dosyası ekleyerek katmanlarını sırala.</p><div class="field"><label for="layerFiles">Galeri / Dosyalar'dan medya ekle</label><input id="layerFiles" type="file" accept="video/*,audio/*,image/*" multiple></div><div id="trackList" class="track-list"><div class="gallery-empty">Henüz katman eklenmedi.</div></div><div class="row"><button class="btn" id="clearTracks">Katmanları temizle</button><span id="trackStatus" class="note">0 katman</span></div></div><div class="field"><label for="start">Başlangıç saniyesi</label><input id="start" type="number" min="0" step="0.1" value="0"></div><div class="field"><label for="end">Bitiş saniyesi</label><input id="end" type="number" min="0" step="0.1" placeholder="Video süresi"></div>
 <div class="editor-workspace">
 <div class="editor-preview-wrap"><video id="preview" class="video" controls playsinline></video><div id="previewText" class="preview-text" hidden></div><div id="previewOverlay" class="preview-overlay" hidden></div></div>
 <div class="timeline-head"><strong>Çok kanallı zaman çizelgesi</strong><span id="timelineClock">00:00</span><button class="btn" id="splitAtPlayhead">✂ Oynatma çizgisinde böl</button></div>
@@ -70,6 +100,9 @@
 <div class="scrub-wrap"><output id="playheadTime">00:00</output><input id="timelineScrubber" type="range" min="0" max="1" step="0.01" value="0" aria-label="Zaman çizelgesi oynatma konumu"><output id="timelineDuration">00:00</output></div>
 <div class="editor-transport"><button class="btn" id="jumpStart">⏮ Başa</button><button class="btn" id="stepBack">−1 sn</button><button class="btn" id="stepForward">+1 sn</button><button class="btn" id="jumpEnd">Sona ⏭</button><span class="note" id="timelineHint">Çizgiyi sürükleyerek videoda gez.</span></div>
 <div class="timeline-lanes"><div class="lane-label">VIDEO</div><div class="lane-track" id="videoLane"><span class="lane-clip">Video klibi · önizleme</span></div><div class="lane-label">SES</div><div class="lane-track audio-lane"><span class="lane-clip audio-clip">♫ Ses / müzik</span></div><div class="lane-label">METİN</div><div class="lane-track text-lane"><span class="lane-clip text-clip">T Metin katmanı</span></div><div class="lane-label">BİNDİRME</div><div class="lane-track overlay-lane"><span class="lane-clip overlay-clip">▧ Bindirme katmanı</span></div></div>
+</div>
+<div class="editor-toolbar" aria-label="Kurgu araçları">
+<button class="editor-tool active" data-tool="trim">✂<small>Düzenle</small></button><button class="editor-tool" data-tool="audio">♫<small>Ses</small></button><button class="editor-tool" data-tool="text">T<small>Metin</small></button><button class="editor-tool" data-tool="effects">✦<small>Efektler</small></button><button class="editor-tool" data-tool="overlay">▧<small>Bindirme</small></button><button class="editor-tool" data-tool="captions">▤<small>Yazılar</small></button><button class="editor-tool" data-tool="filters">◉<small>Filtreler</small></button>
 </div>
 <div class="editor-panels">
 <div class="editor-panel" data-panel="trim"><h3>✂ Düzenle ve kes</h3>
