@@ -28,6 +28,7 @@ module.exports = async function handler(req, res) {
     const body = req.body && typeof req.body === "object" ? req.body : {};
     const title = String(body.title || "SoundAniNot Song").trim().slice(0, 100);
     const lyrics = String(body.lyrics || "").trim().slice(0, 5000);
+    const negativeTags = String(body.negative_tags || "").trim().slice(0, 500);
     const prompt = String(body.prompt || "").trim().slice(0, 3000);
     const style = String(body.music_style || "").trim().slice(0, 500);
     if (!prompt || !style) return res.status(400).json({ success: false, message: "Müzik tarzı ve üretim açıklaması gerekli." });
@@ -36,7 +37,7 @@ module.exports = async function handler(req, res) {
     const model = models.includes(body.model) ? body.model : "v7";
     const gender = ["male", "female", "neutral"].includes(body.gender) ? body.gender : "neutral";
     const payload = {
-      prompt, music_style: style, lyrics, title, model, gender,
+      prompt, music_style: style, negative_tags: negativeTags, lyrics, title, model, gender,
       make_instrumental: body.make_instrumental === true,
       vocal_only: false,
       generate_album_cover: true,
