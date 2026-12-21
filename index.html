@@ -869,7 +869,7 @@ Create an original ${f.genre} song in ${f.language}, ${f.tempo.toLowerCase()}, w
 ÜRETİM DURUMU
 Bu dosya söz/beste/aranje taslağıdır. Henüz ses dosyası veya gerçek AI müzik çıktısı üretmez.`;currentSongPack={id:makeId(),text:out,inputs:f};document.getElementById('songOutput').textContent=out;document.getElementById('songStatus').textContent='Hazır · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});toast('Şarkı üretim dosyası hazır')}
 let musicAiPollTimer=null;
-async async function checkMusicAI(){
+async function checkMusicAI(){
  const status=document.getElementById('musicAiStatus'),settingsStatus=document.getElementById('settingsMusicStatus'),btn=document.getElementById('musicAiCheckBtn');
  if(btn)btn.disabled=true;
  const set=t=>{if(status)status.textContent=t;if(settingsStatus)settingsStatus.textContent=t};
