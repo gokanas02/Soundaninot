@@ -36,8 +36,11 @@ export default async function handler(req, res) {
     });
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const message = data.error?.message || data.message || "Google Lyria müzik üretimi başarısız.";
-      return res.status(upstream.status).json({ error: message });
+      const providerMessage = data.error?.message || data.message || data.error?.status || "";
+      const message = upstream.status === 403 || upstream.status === 429
+        ? "Google Lyria 4 ücretli API erişimi gerektiriyor. Google AI Studio projesinde ücretli kullanım/faturalandırmayı etkinleştir ve limitleri kontrol et. Sağlayıcı ayrıntısı: " + (providerMessage || "erişim reddedildi")
+        : "Google API hatası (" + upstream.status + "): " + (providerMessage || JSON.stringify(data).slice(0, 700) || "ayrıntı yok");
+      return res.status(upstream.status).json({ error: message, provider_status: upstream.status });
     }
     let audioData = data.output_audio?.data || null;
     let mimeType = data.output_audio?.mime_type || "audio/mpeg";
