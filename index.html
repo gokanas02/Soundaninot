@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b12"><meta name="description" content="SoundAniNot (SAN): film, anime, müzik ve video üretim projeleri için yaratıcı stüdyo."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="manifest" href="./manifest.webmanifest">
-<title>SoundAniNot (SAN) · v1.9.9</title>
+<title>SoundAniNot (SAN) · v2.0.0</title>
 <style>
 :root{--bg:#090b12;--panel:#121725;--panel2:#1a2233;--line:#283248;--muted:#9aa7bd;--txt:#f4f6fb;--accent:#8b7cff;--cyan:#58d5e8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#25204b 0,transparent 35%),var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;min-height:42px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.app{max-width:520px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 16px calc(90px + env(safe-area-inset-bottom))}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 22px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.08em;font-size:13px}.logo{width:42px;height:42px;border-radius:11px;object-fit:cover;border:1px solid #b89a5a;background:#f6eed3}.avatar{width:42px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:#c9c6ff}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}.hero{padding:8px 0 22px}.brand-banner{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;background:#f6eed3;border:1px solid #b89a5a;border-radius:14px;margin:2px 0 18px;box-shadow:0 8px 24px #0005}.brand-logo-small{display:block;width:42px;height:42px;object-fit:cover;border-radius:10px}.hero h1{font-size:30px;line-height:1.08;margin:8px 0 10px;letter-spacing:-.04em}.hero p{color:var(--muted);line-height:1.5;margin:0;max-width:390px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}.section-head h2{font-size:17px;margin:0}.small{font-size:12px;color:var(--muted)}.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.studio{position:relative;overflow:hidden;text-align:left;min-height:145px;padding:15px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1c2640,#111725);color:var(--txt)}.studio:after{content:"";position:absolute;width:105px;height:105px;border-radius:50%;right:-30px;bottom:-35px;background:var(--glow);filter:blur(2px);opacity:.25}.studio .glyph{font-size:24px;margin-bottom:14px}.studio strong{display:block;font-size:15px}.studio span{display:block;color:#aab6c9;font-size:11px;margin-top:5px;line-height:1.4}.card{border:1px solid var(--line);background:rgba(18,23,37,.92);border-radius:18px;padding:15px}.project{display:flex;gap:12px;align-items:center}.thumb{width:65px;height:65px;border-radius:13px;background:linear-gradient(135deg,#332e65,#1c7a8c);display:grid;place-items:center;font-size:25px;flex-shrink:0}.project-info{flex:1;min-width:0}.project-info strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.project-info small{color:var(--muted);display:block;margin-top:5px}.pill{font-size:10px;color:#c8c1ff;background:#2a2850;border-radius:30px;padding:5px 8px;white-space:nowrap}.primary{border:0;border-radius:13px;background:linear-gradient(100deg,#8b7cff,#54cfe3);color:#090b12;font-weight:800;padding:13px 16px;width:100%;margin-top:14px}.secondary{border:1px solid var(--line);border-radius:12px;background:#1a2233;color:var(--txt);padding:11px 13px}.nav{position:fixed;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(9,11,18,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}.navinner{width:min(520px,100%);display:flex;justify-content:space-around}.nav button{background:none;border:0;color:#7f8aa0;font-size:10px;display:grid;gap:5px;justify-items:center;min-width:62px}.nav button.active{color:#c6beff}.nav b{font-size:18px;font-weight:500}.view{display:none}.view.active{display:block}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:#b8c3d6}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;background:#0e1420;color:var(--txt);padding:12px;outline:none}.field textarea{min-height:95px;resize:vertical}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:30px;padding:8px 11px;color:#c3ccda;background:#111827;font-size:12px}.chip.selected{border-color:#8b7cff;background:#28234b;color:#fff}.output{white-space:pre-wrap;background:#0d1320;border:1px dashed #394663;border-radius:14px;padding:14px;color:#dbe5f4;line-height:1.5;min-height:80px}.empty{text-align:center;padding:30px 12px;color:var(--muted)}.empty .glyph{font-size:32px;margin-bottom:10px}.list{display:grid;gap:10px}.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#e8e7ff;color:#111323;padding:10px 15px;border-radius:30px;font-size:12px;font-weight:700;display:none;z-index:9;box-shadow:0 8px 30px #0008}.topline{display:flex;align-items:center;gap:10px;margin:10px 0 18px}.back{background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 11px}.mutedbox{background:#111827;border:1px solid var(--line);border-radius:13px;padding:12px;color:var(--muted);font-size:12px;line-height:1.5}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.project-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.project-actions button{flex:1;min-width:75px;font-size:11px;padding:9px 7px}.danger{border-color:#693b4a;background:#2a1720;color:#ffc4d0}.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hidden{display:none!important}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar>*{flex:1;min-width:110px}.asset-grid{display:grid;gap:11px}.asset-card{border:1px solid var(--line);background:#111827;border-radius:15px;padding:12px;min-width:0}.asset-preview{width:100%;max-height:220px;object-fit:contain;background:#080c14;border-radius:10px;margin:8px 0}.asset-card audio{width:100%;margin:8px 0}.asset-meta{font-size:11px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}.asset-actions{display:flex;gap:7px;margin-top:9px}.asset-actions button{flex:1;min-width:0;font-size:11px;padding:8px 6px}.progress{height:7px;background:#252f43;border-radius:8px;overflow:hidden;margin-top:8px}.progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b7cff,#54cfe3);transition:width .15s}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}@media(max-width:390px){.navinner{justify-content:space-between}.nav button{min-width:0;flex:1;font-size:9px}.nav b{font-size:17px}}@media(min-width:520px){.app{padding-top:20px}.nav{bottom:14px;border:1px solid var(--line);border-radius:20px;left:50%;right:auto;transform:translateX(-50%);width:500px;padding-bottom:10px}.navinner{width:100%}}
 .timeline-visual{display:grid;gap:9px;margin:12px 0}.timeline-lane{position:relative;height:48px;border:1px solid var(--line);border-radius:10px;background:repeating-linear-gradient(90deg,#111827 0,#111827 calc(10% - 1px),#283248 calc(10% - 1px),#283248 10%);overflow:hidden}.timeline-lane strong{position:absolute;left:8px;top:4px;font-size:10px;color:#aab6c9;z-index:1}.timeline-bar{position:absolute;top:21px;height:18px;min-width:3px;border-radius:5px;background:linear-gradient(90deg,#8b7cff,#54cfe3);border:1px solid #c7c0ff;overflow:hidden}.timeline-bar.audio{background:linear-gradient(90deg,#187e80,#58d5e8)}.timeline-bar.overlay{background:linear-gradient(90deg,#a34c86,#ff9fc9)}.timeline-clip{border:1px solid var(--line);background:#111827;border-radius:13px;padding:12px}.timeline-clip .small{line-height:1.5}.timeline-clip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.timeline-clip-grid label{font-size:10px;color:var(--muted);display:grid;gap:4px}.timeline-clip-grid input,.timeline-clip-grid select{width:100%;min-width:0;background:#0e1420;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px}.timeline-clip-actions{display:flex;gap:7px;margin-top:8px}.timeline-clip-actions button{flex:1;font-size:11px;padding:7px}.timeline-warning{color:#ffd58a;border-color:#69532c;background:#241e12}
@@ -203,12 +203,9 @@ input[type=range]{accent-color:#b477ff}
   <div class="small" id="aceStepStatus" role="status" aria-live="polite">Yerel Beste Atölyesi hazır.</div><div id="sanGeneratedSong" style="margin-top:12px"></div>
  </div>
  <div class="card" style="margin-top:14px;border:1px solid var(--line)">
-  <div class="eyebrow">AI MUSIC ENGINE · CLOUD</div><h3 style="margin:6px 0">Gerçek AI şarkı üretimi</h3>
-  <p class="small">Sözlerini ve seçtiğin ayarları kullanarak iki ayrı vokalli veya enstrümantal şarkı üretir. Üretim sağlayıcısının API kredisi kullanılır.</p>
-  <div class="field"><label for="musicAiModel">Üretim motoru</label><select id="musicAiModel"><option value="v7" selected>MusicGPT v7 · yüksek kalite</option><option value="v7-pro">MusicGPT v7 Pro · gerçek zamanlı</option><option value="v6">MusicGPT v6 · hızlı</option><option value="v6-pro">MusicGPT v6 Pro · gerçek zamanlı</option></select></div>
-  <div class="field"><label for="musicAiNegative">İstenmeyen sesler (isteğe bağlı)</label><input id="musicAiNegative" maxlength="300" placeholder="Örn. bozuk vokal, aşırı distortion, gürültü"></div>
-  <div class="row"><button class="primary" id="musicAiGenerateBtn" onclick="generateMusicAI()">♫ Gerçek şarkı üret</button><button class="secondary" id="musicAiCheckBtn" onclick="checkMusicAI()">Bağlantıyı kontrol et</button></div>
-  <div class="small" id="musicAiStatus" role="status" aria-live="polite">API bağlantısı kurulumu bekleniyor.</div><div id="musicAiResults" style="display:grid;gap:12px;margin-top:12px"></div>
+  <div class="eyebrow">AI MUSIC ENGINE · LOCAL ONLY</div><h3 style="margin:6px 0">Yerel AI müzik motoru</h3>
+  <p class="small">Ücretli MusicGPT bulut bağlantısı devre dışı bırakıldı. Gerçek AI ses üretimi, sıfır API ücretiyle yerel AudioCraft / MusicGen veya ACE-Step kurulumu üzerinden bağlanacak. Mevcut Beste Atölyesi cihaz üzerinde taslak ve beste planı oluşturmaya devam eder.</p>
+  <div class="small" id="musicAiStatus" role="status" aria-live="polite">Yerel müzik motoru kurulumu bekleniyor; ücretli servise istek gönderilmez.</div>
  </div>
  
  <button class="primary" onclick="buildSongPack()">♫ Şarkı üretim dosyasını oluştur</button>
@@ -358,10 +355,8 @@ input[type=range]{accent-color:#b477ff}
  </div>
  <div class="card" style="margin-top:12px">
   <div class="section-head"><h2>AI üretim bağlantıları</h2></div>
-  <p class="small">Müzik üretimi MusicGPT API anahtarıyla çalışır. Film / video ve anime görsel render servisleri henüz bağlanmadı.</p>
-  <button class="secondary" style="width:100%" onclick="checkMusicAI()">♫ MusicGPT bağlantısını kontrol et</button>
-  <p id="settingsMusicStatus" class="small" role="status" aria-live="polite">Müzik bağlantısı kontrol edilmedi.</p>
-  <span class="pill">Film / video / anime render: sağlayıcı bağlantısı bekleniyor</span>
+  <p class="small">Yalnızca yerel / açık kaynak motorlar kullanılacak. Ücretli API ve kredi tabanlı bulut servisleri kapalıdır.</p>
+  <span class="pill">Yerel motor kurulumu bekleniyor</span>
  </div>
  <div class="card" style="margin-top:12px">
   <div class="section-head"><h2>Gizlilik</h2></div>
@@ -370,24 +365,29 @@ input[type=range]{accent-color:#b477ff}
 </section>
 
 <section id="engineLab" class="view">
- <div class="topline"><button class="back" onclick="showView('home')">←</button><div><div class="eyebrow">SAN · FREE PRODUCTION ENGINES</div><h2 style="margin:3px 0">AI Engine Lab</h2></div></div>
- <div class="mutedbox">Bu alan, katalogdan yalnızca sıfır üretim ücretli modelleri listeler. Ücretli modele otomatik geçiş yapılmaz. Ücretsiz modellerin hesap kotası ve erişim koşulları sağlayıcı tarafından belirlenir.</div>
- <div class="engine-lab-card"><div class="row" style="align-items:center"><div style="flex:1"><div class="eyebrow">LIVE FREE MODEL CATALOG</div><h3 style="margin:5px 0">Üretim motoru</h3></div><span class="engine-free-tag">FREE ONLY</span></div>
-  <div class="field"><label for="engineCategory">Üretim türü</label><select id="engineCategory" onchange="loadFreeEngineModels()"><option value="image">Görsel üretimi</option><option value="audio">Ses / müzik üretimi</option><option value="video">Video üretimi</option></select></div>
-  <div class="field"><label for="engineModel">Ücretsiz model</label><select id="engineModel"><option value="">Önce modelleri yükle</option></select><div id="engineModelMeta" class="engine-model-meta"></div></div>
-  <div class="field"><label for="enginePrompt">Üretim açıklaması</label><textarea id="enginePrompt" maxlength="3000" placeholder="Örn. Yağmurlu Tokyo'da neon ışıklar altında yürüyen anime karakteri; sinematik kamera, detaylı arka plan..."></textarea></div>
-  <div class="editor-grid"><div class="field"><label for="engineDuration">Süre (video / ses, saniye)</label><input id="engineDuration" type="number" min="3" max="30" value="5"></div><div class="field"><label for="engineAspect">Kadraj</label><select id="engineAspect"><option value="16:9">16:9 · Yatay</option><option value="9:16">9:16 · Dikey</option><option value="1:1">1:1 · Kare</option></select></div></div>
-  <div class="row"><button class="primary" id="engineGenerateBtn" onclick="generateFreeMedia()">✦ Ücretsiz motorla üret</button><button class="secondary" onclick="loadFreeEngineModels()">Modelleri yenile</button></div><div class="small" id="engineStatus" role="status" aria-live="polite">Ücretsiz model kataloğu yüklenmeye hazır.</div><div id="engineResult" class="engine-result"></div>
- </div><div class="engine-warning">“Ücretsiz” etiketi modelin üretim ücretinin sıfır olduğunu belirtir. Sağlayıcı hesabında pozitif uygun Quest bakiyesi, API anahtarı ve istek kotası gerekebilir. Uygulama ücretli modele düşmez; ücretsiz model yoksa üretimi durdurur.</div>
+ <div class="topline"><button class="back" onclick="showView('home')">←</button><div><div class="eyebrow">SAN · LOCAL AI ENGINES</div><h2 style="margin:3px 0">AI Engine Lab</h2></div></div>
+ <div class="mutedbox">Kesin ücretsiz çalışma ilkesi: Bu uygulama ücretli API'lere, deneme kredilerine, kredi kartına veya ücretli bulut kotasına bağlanmaz. Üretim motorları cihazında ya da sana ait bilgisayarda çalışır; üçüncü taraf üretim faturası oluşturulmaz. Bu nedenle internetten ücretsiz görünen ama bakiye isteyen servisler kullanılmaz.</div>
+ <div class="engine-lab-card">
+  <div class="eyebrow">OPEN-SOURCE · SELF-HOSTED</div><h3 style="margin:5px 0">Yerel motorlar</h3>
+  <div class="mutedbox" style="margin:10px 0"><strong>Görsel:</strong> Diffusers.js / WebGPU ile tarayıcı içinde yerel üretim. İlk kullanımda model dosyaları indirilir; uyumlu WebGPU tarayıcı ve yeterli bellek gerekir.</div>
+  <div class="mutedbox" style="margin:10px 0"><strong>Müzik ve ses:</strong> Meta AudioCraft / MusicGen veya ACE-Step. Kendi bilgisayarında GPU ile çalıştırılır; bulut API ücreti yoktur.</div>
+  <div class="mutedbox" style="margin:10px 0"><strong>Video:</strong> Wan2.1 açık kaynak motoru. Yerel GPU gerekir; 1.3B sürümü için yaklaşık 8.2 GB VRAM belirtilmiştir. iPhone üzerinde doğrudan ağır video üretimi vaat edilmiyor.</div>
+  <div class="engine-warning" style="margin-top:12px">Durum: Ücretli bulut bağlantıları güvenlik amacıyla kapatıldı. Yerel motorları bu uygulamaya bağlamak için cihaz uyumluluğu ve yerel çalıştırma hedefi belirlenmeli. Ücretsiz kota tükenmesi veya API kredisi gibi bir ücret riski bulunmayacak.</div>
+  <div class="small" style="margin-top:12px">Resmî açık kaynak projeleri:</div>
+  <p class="small"><a href="https://github.com/huggingface/diffusers.js" target="_blank" rel="noopener">Diffusers.js · tarayıcıda WebGPU</a></p>
+  <p class="small"><a href="https://github.com/facebookresearch/audiocraft" target="_blank" rel="noopener">AudioCraft / MusicGen · yerel müzik</a></p>
+  <p class="small"><a href="https://github.com/Wan-Video/Wan2.1" target="_blank" rel="noopener">Wan2.1 · yerel video</a></p>
+  <div class="small" id="engineStatus" role="status" aria-live="polite">Henüz harici ücretli motor bağlı değil. Yerel motor kurulumu bekleniyor.</div>
+ </div>
 </section>
 </main>
 <nav class="nav" aria-label="Ana gezinme"><div class="navinner"><button class="active" data-view="home" onclick="showView('home')"><b>⌂</b>Ana sayfa</button><button data-view="projects" onclick="showView('projects')"><b>▤</b>Projeler</button><button data-view="create" onclick="showView('create')"><b>＋</b>Oluştur</button><button data-view="filmtools" onclick="showView('filmtools')"><b>🎬</b>Film & Video</button><button data-view="mediaVault" onclick="showView('mediaVault')"><b>▧</b>Medya</button><button data-view="settings" onclick="showView('settings')"><b>⚙</b>Ayarlar</button></div></nav><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./cloud.js?v=20261222-199"></script>
+<script src="./cloud.js?v=20261222-200"></script>
 <script>
 const STORAGE_KEY='acs_projects_v1';
-const APP_VERSION='1.9.9';
+const APP_VERSION='2.0.0';
 let projectFilter='active';
 let editingProjectId=null;
 let draftTimer=null;
@@ -457,7 +457,7 @@ renderProjects();
 }
 function save(){return persistProjects(projects)}
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2100)}
-function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='projects')renderProjects();if(id==='animeLab')renderAnimeRoster();if(id==='mediaVault'){populateMediaProjects();renderMediaVault()}if(id==='timeline'){populateTimelineMedia();renderTimeline()}if(id==='engineLab')loadFreeEngineModels()}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='projects')renderProjects();if(id==='animeLab')renderAnimeRoster();if(id==='mediaVault'){populateMediaProjects();renderMediaVault()}if(id==='timeline'){populateTimelineMedia();renderTimeline()}}
 document.querySelectorAll('#typechips .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#typechips .chip').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selectedType=b.dataset.v});
 
 function quickStartProject(){const idea=document.getElementById('quickIdea').value.trim(),type=document.getElementById('quickType').value;if(!idea){toast('Önce fikrini bir iki cümleyle yaz');document.getElementById('quickIdea').focus();return}const name=idea.split(/[.!?\n]/)[0].trim().slice(0,55)||'Yeni yaratıcı proje';selectedType=type;document.querySelectorAll('#typechips .chip').forEach(el=>el.classList.toggle('selected',el.dataset.v===type));document.getElementById('pname').value=name;document.getElementById('pdesc').value=idea;createProject();document.getElementById('quickIdea').value=''}
@@ -939,35 +939,11 @@ Create an original ${f.genre} song in ${f.language}, ${f.tempo.toLowerCase()}, w
 ÜRETİM DURUMU
 Bu dosya söz/beste/aranje taslağıdır. Henüz ses dosyası veya gerçek AI müzik çıktısı üretmez.`;currentSongPack={id:makeId(),text:out,inputs:f};document.getElementById('songOutput').textContent=out;document.getElementById('songStatus').textContent='Hazır · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});toast('Şarkı üretim dosyası hazır')}
 let musicAiPollTimer=null;
-async function checkMusicAI(){
- const status=document.getElementById('musicAiStatus'),settingsStatus=document.getElementById('settingsMusicStatus'),btn=document.getElementById('musicAiCheckBtn');
- if(btn)btn.disabled=true;
- const set=t=>{if(status)status.textContent=t;if(settingsStatus)settingsStatus.textContent=t};
- set('MusicGPT bağlantısı kontrol ediliyor…');
- try{
-  const r=await fetch('/api/music?action=health',{cache:'no-store'}),d=await r.json();
-  if(!r.ok||!d.configured)throw new Error(d.message||'MUSICGPT_API_KEY henüz yapılandırılmamış.');
-  const message='Bağlandı · '+d.provider+' · '+(Array.isArray(d.models)?d.models.join(', '):'API hazır');
-  set(message);return true;
- }catch(e){set(e.message||'Bağlantı kurulamadı.');return false}
- finally{if(btn)btn.disabled=false}
-}
+async function checkMusicAI(){const status=document.getElementById('musicAiStatus');if(status)status.textContent='Ücretli bulut bağlantısı kapalı. Yerel AI motoru kurulumu bekleniyor.';return false;}
 function musicAiPrompt(f){
  return 'Create a complete original '+f.genre+' song in '+f.language+'. Emotional direction: '+f.mood+'. Tempo: '+f.tempo+'. Vocal: '+f.vocal+'; delivery: '+f.vocalStyle+'. Target duration: '+f.duration+'. Structure: '+f.structure+'. Production: '+f.mix+'. Key/scale: '+f.tonality+' '+f.scale+'. Meter: '+f.meter+'. Melodic character: '+f.melodyStyle+'. Groove: '+f.groove+'. Arrangement density: '+f.density+'. Instruments: '+f.instruments+'. Memorable original melody, natural phrasing, balanced professional mix, dynamic development and satisfying ending.';
 }
-async function generateMusicAI(){
- const btn=document.getElementById('musicAiGenerateBtn'),status=document.getElementById('musicAiStatus'),results=document.getElementById('musicAiResults');
- const f=songInputs(),lyrics=(document.getElementById('songLyrics')?.value||'').trim(),instrumental=f.vocal==='Enstrümantal, vokalsiz';
- if(!instrumental&&!lyrics){toast('Vokalli üretim için önce şarkı sözlerini yaz.');document.getElementById('songLyrics')?.focus();return}
- if(btn){btn.disabled=true;btn.textContent='♫ Üretim başlatılıyor…'}if(results)results.replaceChildren();if(status)status.textContent='İstek güvenli sunucuya gönderiliyor…';
- try{
-  const payload={title:f.name,prompt:musicAiPrompt(f),music_style:f.genre+'; '+f.mood+'; '+f.mix+'; '+f.instruments,negative_tags:(document.getElementById('musicAiNegative')?.value||'').trim(),lyrics,make_instrumental:instrumental,gender:f.vocal.includes('Kadın')?'female':f.vocal.includes('Erkek')?'male':'neutral',model:document.getElementById('musicAiModel').value};
-  const r=await fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.success||!d.task_id)throw new Error(d.message||d.error_code||'Üretim başlatılamadı.');
-  if(status)status.textContent='Üretim kuyruğa alındı. İki versiyon hazırlanıyor…';await pollMusicAI(d.task_id);
- }catch(e){if(status)status.textContent=e.message||'AI müzik üretimi başlatılamadı.';toast('AI müzik üretimi başlatılamadı')}
- finally{if(btn){btn.disabled=false;btn.textContent='♫ Gerçek şarkı üret'}}
-}
+async function generateMusicAI(){const status=document.getElementById('musicAiStatus');if(status)status.textContent='Ücretli bulut üretimi devre dışı. Yerel AI müzik motoru henüz bağlanmadı.';toast('Ücretli servis kapalı; yerel motor kurulumu bekleniyor.');}
 async function pollMusicAI(taskId){
  const status=document.getElementById('musicAiStatus'),results=document.getElementById('musicAiResults'),deadline=Date.now()+300000;
  while(Date.now()<deadline){
