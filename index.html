@@ -271,7 +271,7 @@ input[type=range]{accent-color:#b477ff}
   <div id="mediaProgress" class="small" role="status" aria-live="polite" style="margin-top:9px">Telefonu korumak için tek seferde en fazla 3 dosya / 150 MB · dosya başına 100 MB · toplam 500 MB. Aktarım sırayla yapılır.</div><div id="mediaErrors" class="asset-meta" role="alert" aria-live="polite" style="margin-top:6px;white-space:pre-wrap"></div>
  </div>
  <div class="section-head"><h2>Dosyalarım</h2><span class="small" id="mediaUsage">Kütüphane yükleniyor…</span></div>
- <div class="field"><label for="mediaSearch">Medyada ara</label><input id="mediaSearch" type="search" placeholder="Dosya adı, tür veya not" oninput="renderMediaVault()"></div>
+ <div class="field"><label for="mediaSearch">Medyada ara</label><input id="mediaSearch" type="search" placeholder="Dosya adı, tür veya not" oninput="searchMediaVault()"></div>
  <div class="toolbar"><button class="secondary" onclick="setMediaFilter('all')">Tümü</button><button class="secondary" onclick="setMediaFilter('image')">Görseller</button><button class="secondary" onclick="setMediaFilter('audio')">Sesler</button><button class="secondary" onclick="setMediaFilter('video')">Videolar</button><button class="secondary" onclick="exportMediaManifest()">CSV listesi</button><button class="secondary" onclick="exportMediaArchive()">Medya yedeği (.zip)</button></div>
  <div id="mediaList" class="asset-grid"><div class="empty">Medya listesi yükleniyor…</div></div>
 </section>
@@ -612,7 +612,8 @@ const MEDIA_STORE='assets';
 const MEDIA_LIMIT_FILES=80, MEDIA_LIMIT_FILE_BYTES=100*1024*1024, MEDIA_LIMIT_TOTAL_BYTES=500*1024*1024;
 const MEDIA_IMPORT_BATCH_FILES=3, MEDIA_IMPORT_BATCH_BYTES=150*1024*1024;
 const MEDIA_MIME=new Set(['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/aac','audio/wav','audio/x-wav','audio/ogg','audio/webm','audio/flac','video/mp4','video/webm','video/quicktime']);
-let mediaDbPromise=null,mediaFilter='all',mediaObjectUrls=[],mediaImportBusy=false;
+let mediaDbPromise=null,mediaFilter='all',mediaObjectUrls=[],mediaImportBusy=false,mediaPage=0;
+const MEDIA_PAGE_SIZE=12;
 function openMediaDB(){
  if(!window.indexedDB)return Promise.reject(new Error('Bu tarayıcı IndexedDB desteklemiyor.'));
  if(mediaDbPromise)return mediaDbPromise;
@@ -649,7 +650,9 @@ async function addMediaFiles(){
  }catch(e){status.textContent=e.message||'Medya kütüphanesi açılamadı';toast('Medya depolama hatası')}finally{mediaImportBusy=false}
 }
 function populateMediaProjects(){const select=document.getElementById('mediaProject'),value=select.value;select.innerHTML='<option value="">Projeye bağlama</option>'+projects.filter(p=>!p.archived).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.type)}</option>`).join('');if(projects.some(p=>p.id===value))select.value=value}
-function setMediaFilter(value){mediaFilter=value;renderMediaVault()}
+function setMediaFilter(value){mediaFilter=value;mediaPage=0;renderMediaVault()}
+function searchMediaVault(){mediaPage=0;renderMediaVault()}
+function showMoreMedia(){mediaPage++;renderMediaVault()}
 function formatBytes(bytes){if(bytes<1024)return bytes+' B';if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';return (bytes/1024/1024).toFixed(1)+' MB'}
 function releaseMediaUrls(){mediaObjectUrls.forEach(url=>URL.revokeObjectURL(url));mediaObjectUrls=[]}
 async function renderMediaVault(){
@@ -660,11 +663,13 @@ async function renderMediaVault(){
   const q=document.getElementById('mediaSearch').value.trim().toLocaleLowerCase('tr-TR');
   const filtered=records.filter(r=>(mediaFilter==='all'||r.kind===mediaFilter)&&(!q||`${r.name} ${r.type} ${r.notes||''}`.toLocaleLowerCase('tr-TR').includes(q)));
   if(!filtered.length){list.innerHTML='<div class="empty">'+(records.length?'Bu filtreyle eşleşen medya yok.':'Henüz medya eklenmedi. Görsel, ses veya video dosyalarını buraya ekleyin.')+'</div>';return}
-  list.innerHTML=filtered.map(r=>{
+  const visible=filtered.slice(0,(mediaPage+1)*MEDIA_PAGE_SIZE);
+  list.innerHTML=visible.map(r=>{
    const url=URL.createObjectURL(r.blob);mediaObjectUrls.push(url);const preview=r.kind==='image'?`<img class="asset-preview" src="${url}" alt="${esc(r.name)}" loading="lazy">`:r.kind==='audio'?`<audio controls preload="none" src="${url}">Ses oynatıcı desteklenmiyor.</audio>`:`<video class="asset-preview" controls preload="metadata" playsinline src="${url}">Video oynatıcı desteklenmiyor.</video>`;
    const project=projects.find(p=>p.id===r.projectId);
    return `<article class="asset-card"><strong>${esc(r.name)}</strong>${preview}<div class="asset-meta">${esc(r.kind.toUpperCase())} · ${esc(r.type)} · ${formatBytes(r.size)}<br>${new Date(r.addedAt).toLocaleString('tr-TR')}<br>${project?'Proje: '+esc(project.name):'Projeye bağlı değil'}${r.notes?'<br>Not: '+esc(r.notes):''}</div><div class="asset-actions"><button class="secondary" onclick="downloadMedia('${esc(r.id)}')">İndir</button><button class="secondary danger" onclick="deleteMedia('${esc(r.id)}')">Sil</button></div></article>`
   }).join('');
+  if(visible.length<filtered.length){list.insertAdjacentHTML('beforeend',`<button class="secondary" style="width:100%;grid-column:1/-1" onclick="showMoreMedia()">Daha fazla göster · ${filtered.length-visible.length} dosya kaldı</button>`)}
  }catch(e){list.innerHTML=`<div class="empty">Medya deposu kullanılamıyor: ${esc(e.message||'Bilinmeyen hata')}</div>`;document.getElementById('mediaUsage').textContent='Depolama erişilemiyor'}
 }
 async function downloadMedia(id){try{const all=await getMediaRecords(),r=all.find(x=>x.id===id);if(!r)return toast('Dosya bulunamadı');const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Dosya indiriliyor')}catch(e){toast('Dosya indirilemedi')}}
