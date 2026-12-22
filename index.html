@@ -268,7 +268,7 @@ input[type=range]{accent-color:#b477ff}
   <div class="field"><label for="mediaProject">İlişkili proje (isteğe bağlı)</label><select id="mediaProject"><option value="">Projeye bağlama</option></select></div>
   <div class="field"><label for="mediaNotes">Dosyalar için ortak not (isteğe bağlı)</label><input id="mediaNotes" maxlength="240" placeholder="Örn. Ana karakter referansı / final miks"></div>
   <button class="primary" style="margin-top:0" onclick="addMediaFiles()">＋ Dosyaları kütüphaneye ekle</button>
-  <div id="mediaProgress" class="small" role="status" aria-live="polite" style="margin-top:9px">Dosya başına en fazla 100 MB · en fazla 80 kayıt · toplam 500 MB.</div><div id="mediaErrors" class="asset-meta" role="alert" aria-live="polite" style="margin-top:6px;white-space:pre-wrap"></div>
+  <div id="mediaProgress" class="small" role="status" aria-live="polite" style="margin-top:9px">Telefonu korumak için tek seferde en fazla 3 dosya / 150 MB · dosya başına 100 MB · toplam 500 MB. Aktarım sırayla yapılır.</div><div id="mediaErrors" class="asset-meta" role="alert" aria-live="polite" style="margin-top:6px;white-space:pre-wrap"></div>
  </div>
  <div class="section-head"><h2>Dosyalarım</h2><span class="small" id="mediaUsage">Kütüphane yükleniyor…</span></div>
  <div class="field"><label for="mediaSearch">Medyada ara</label><input id="mediaSearch" type="search" placeholder="Dosya adı, tür veya not" oninput="renderMediaVault()"></div>
@@ -610,6 +610,7 @@ async function saveAnimeBibleProject(){
 const MEDIA_DB_NAME='san_media_v1';
 const MEDIA_STORE='assets';
 const MEDIA_LIMIT_FILES=80, MEDIA_LIMIT_FILE_BYTES=100*1024*1024, MEDIA_LIMIT_TOTAL_BYTES=500*1024*1024;
+const MEDIA_IMPORT_BATCH_FILES=3, MEDIA_IMPORT_BATCH_BYTES=150*1024*1024;
 const MEDIA_MIME=new Set(['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/aac','audio/wav','audio/x-wav','audio/ogg','audio/webm','audio/flac','video/mp4','video/webm','video/quicktime']);
 let mediaDbPromise=null,mediaFilter='all',mediaObjectUrls=[],mediaImportBusy=false;
 function openMediaDB(){
@@ -627,6 +628,8 @@ function validateMediaFile(file,count,total){if(!file||!MEDIA_MIME.has(file.type
 async function addMediaFiles(){
  if(mediaImportBusy)return toast('Dosya aktarımı zaten devam ediyor');
  const input=document.getElementById('mediaFiles'),files=Array.from(input.files||[]);if(!files.length)return toast('Önce dosya seçin');
+ if(files.length>MEDIA_IMPORT_BATCH_FILES)return toast('Telefonun belleğini korumak için tek seferde en fazla 3 dosya aktarın.');
+ const batchBytes=files.reduce((n,f)=>n+(Number(f.size)||0),0);if(batchBytes>MEDIA_IMPORT_BATCH_BYTES)return toast('Tek aktarım en fazla 150 MB olabilir. Dosyaları daha küçük gruplara ayırın.');
  mediaImportBusy=true;
  const projectId=document.getElementById('mediaProject').value,notes=document.getElementById('mediaNotes').value.trim();
  const status=document.getElementById('mediaProgress');document.getElementById('mediaErrors').textContent='';status.textContent='Dosyalar doğrulanıyor…';let added=0,failed=[];
