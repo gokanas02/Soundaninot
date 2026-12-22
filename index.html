@@ -125,7 +125,7 @@ input[type=range]{accent-color:#b477ff}
   <button class="san-feature san-anime" onclick="showView('animeLab')"><span class="san-feature-icon">✧</span><span class="san-feature-copy"><small>CHARACTER & WORLD DESIGN</small><strong>Anime Studio</strong><em>Karakter · Evren · Görsel arşivi</em></span><span class="san-arrow">↗</span><span class="san-feature-glow"></span></button>
   <button class="san-feature san-film" onclick="showView('filmtools')"><span class="san-feature-icon">▣</span><span class="san-feature-copy"><small>CINEMATIC PRODUCTION</small><strong>Film & Video Studio</strong><em>Senaryo · Sahne · Kurgu · Ses</em></span><span class="san-arrow">↗</span><span class="san-feature-glow"></span></button>
  </div>
- <button class="san-feature san-film" style="margin-top:12px" onclick="showView('engineLab')"><span class="san-feature-icon">✦</span><span class="san-feature-copy"><small>FREE MODEL ROUTER</small><strong>AI Engine Lab</strong><em>Ücretsiz görsel · ses · video motorları</em></span><span class="san-arrow">↗</span><span class="san-feature-glow"></span></button>
+ <button class="san-feature san-film" style="margin-top:12px" onclick="showView('engineLab')"><span class="san-feature-icon">✦</span><span class="san-feature-copy"><small>IPHONE ON-DEVICE TEST</small><strong>AI Engine Lab</strong><em>iPhone 16 Pro yerel motor uyumluluğu</em></span><span class="san-arrow">↗</span><span class="san-feature-glow"></span></button>
  <div class="san-section-title san-quick-title"><div><small>ÇALIŞMA ALANIN</small><h2>Hızlı erişim</h2></div></div>
  <div class="san-quick-grid">
   <button onclick="showView('projects')"><b>▤</b><strong>Projelerim</strong><small>Çalışmalarını yönet</small></button>
@@ -365,19 +365,16 @@ input[type=range]{accent-color:#b477ff}
 </section>
 
 <section id="engineLab" class="view">
- <div class="topline"><button class="back" onclick="showView('home')">←</button><div><div class="eyebrow">SAN · LOCAL AI ENGINES</div><h2 style="margin:3px 0">AI Engine Lab</h2></div></div>
- <div class="mutedbox">Kesin ücretsiz çalışma ilkesi: Bu uygulama ücretli API'lere, deneme kredilerine, kredi kartına veya ücretli bulut kotasına bağlanmaz. Üretim motorları cihazında ya da sana ait bilgisayarda çalışır; üçüncü taraf üretim faturası oluşturulmaz. Bu nedenle internetten ücretsiz görünen ama bakiye isteyen servisler kullanılmaz.</div>
+ <div class="topline"><button class="back" onclick="showView('home')">←</button><div><div class="eyebrow">SAN · IPHONE 16 PRO</div><h2 style="margin:3px 0">Cihaz & Yerel AI Laboratuvarı</h2></div></div>
+ <div class="mutedbox">Çalışma kuralı: Yalnızca koşulsuz ücretsiz ve cihaz üzerinde çalışan motorlar. Ücretli API, bulut kredisi, abonelik, kart isteyen servis veya ücretli yedek motor yok. Model cihazda çalışmıyorsa uygulama bunu açıkça bildirir ve ücretliye geçmez.</div>
  <div class="engine-lab-card">
-  <div class="eyebrow">OPEN-SOURCE · SELF-HOSTED</div><h3 style="margin:5px 0">Yerel motorlar</h3>
-  <div class="mutedbox" style="margin:10px 0"><strong>Görsel:</strong> Diffusers.js / WebGPU ile tarayıcı içinde yerel üretim. İlk kullanımda model dosyaları indirilir; uyumlu WebGPU tarayıcı ve yeterli bellek gerekir.</div>
-  <div class="mutedbox" style="margin:10px 0"><strong>Müzik ve ses:</strong> Meta AudioCraft / MusicGen veya ACE-Step. Kendi bilgisayarında GPU ile çalıştırılır; bulut API ücreti yoktur.</div>
-  <div class="mutedbox" style="margin:10px 0"><strong>Video:</strong> Wan2.1 açık kaynak motoru. Yerel GPU gerekir; 1.3B sürümü için yaklaşık 8.2 GB VRAM belirtilmiştir. iPhone üzerinde doğrudan ağır video üretimi vaat edilmiyor.</div>
-  <div class="engine-warning" style="margin-top:12px">Durum: Ücretli bulut bağlantıları güvenlik amacıyla kapatıldı. Yerel motorları bu uygulamaya bağlamak için cihaz uyumluluğu ve yerel çalıştırma hedefi belirlenmeli. Ücretsiz kota tükenmesi veya API kredisi gibi bir ücret riski bulunmayacak.</div>
-  <div class="small" style="margin-top:12px">Resmî açık kaynak projeleri:</div>
-  <p class="small"><a href="https://github.com/huggingface/diffusers.js" target="_blank" rel="noopener">Diffusers.js · tarayıcıda WebGPU</a></p>
-  <p class="small"><a href="https://github.com/facebookresearch/audiocraft" target="_blank" rel="noopener">AudioCraft / MusicGen · yerel müzik</a></p>
-  <p class="small"><a href="https://github.com/Wan-Video/Wan2.1" target="_blank" rel="noopener">Wan2.1 · yerel video</a></p>
-  <div class="small" id="engineStatus" role="status" aria-live="polite">Henüz harici ücretli motor bağlı değil. Yerel motor kurulumu bekleniyor.</div>
+  <div class="eyebrow">ON-DEVICE DIAGNOSTICS</div><h3 style="margin:5px 0">iPhone uyumluluk testi</h3>
+  <p class="small">Safari'nin yerel GPU, ses ve video işleme özelliklerini kontrol et. Bu test üretim yapmaz; hangi yerel özelliklerin kullanılabildiğini ölçer.</p>
+  <button class="primary" onclick="runIphoneDiagnostics()">iPhone 16 Pro cihaz testini başlat</button>
+  <div id="iphoneDiagResults" class="list" style="margin-top:12px" aria-live="polite"><div class="mutedbox">Test henüz çalıştırılmadı.</div></div>
+  <div class="engine-warning" style="margin-top:12px">Gerçekçi sınır: WebGPU erişimi, büyük görsel veya müzik modellerinin iPhone'da yeterli bellekle çalışacağı anlamına gelmez. Ağır video üretimi bu web uygulamasında şu an desteklenmiyor. Önce küçük modelleri gerçek cihazda doğrulayacağız.</div>
+  <div class="small" style="margin-top:12px">Teknik dayanak: <a href="https://webkit.org/blog/17333/webkit-features-in-safari-26-0/" target="_blank" rel="noopener">WebKit · Safari 26 WebGPU</a> · <a href="https://github.com/microsoft/onnxruntime" target="_blank" rel="noopener">ONNX Runtime</a></div>
+  <div class="small" id="engineStatus" role="status" aria-live="polite">Ücretli bağlantılar kapalı. iPhone yerel yetenek testi bekleniyor.</div>
  </div>
 </section>
 </main>
@@ -1010,6 +1007,27 @@ function timelineCsvCell(value){let v=String(value??'');if(/^[=+\-@\t\r]/.test(v
 function exportTimelineCSV(){const q=timelineCsvCell,rows=[['order','clip_id','media_id','name','kind','track','start_seconds','duration_seconds','source_in_seconds','end_seconds','volume'],...timelineState.clips.map((c,i)=>[i+1,c.id,c.mediaId,c.name,c.kind,c.track,c.start,c.duration,c.sourceIn,c.start+c.duration,c.volume])],csv='\ufeff'+rows.map(row=>row.map(q).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='san-timeline-edl.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('EDL CSV indirildi')}
 function importTimeline(event){const file=event.target.files?.[0];if(!file)return;if(file.size>2*1024*1024){toast('EDL dosyası 2 MB sınırını aşıyor');event.target.value='';return}const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result));if(!data||data.app!=='SoundAniNot SAN'||!Array.isArray(data.clips)||data.clips.length>100)throw new Error('Geçersiz EDL');const clips=data.clips.map(sanitizeTimelineClip);if(clips.some(x=>!x)||new Set(clips.map(x=>x.id)).size!==clips.length)throw new Error('Klip kayıtları geçersiz veya yineleniyor');if(!confirm(`${clips.length} kliplik EDL mevcut zaman çizelgesinin yerini alsın mı?`))return;const rawCaptions=Array.isArray(data.captions)?data.captions:[],captions=rawCaptions.slice(0,500).map(sanitizeSubtitleCue);if(captions.some(x=>!x)||new Set(captions.map(x=>x.id)).size!==captions.length)throw new Error('Altyazı kayıtları geçersiz veya yineleniyor');const next={name:typeof data.name==='string'?data.name.slice(0,100):'İçe aktarılan kurgu',fps:[24,25,30,60].includes(Number(data.fps))?Number(data.fps):30,projectId:typeof data.projectId==='string'&&projects.some(p=>p.id===data.projectId)?data.projectId:'',clips:clips.sort((a,b)=>a.start-b.start),captions};if(persistTimeline(next)){document.getElementById('timelineName').value=next.name;document.getElementById('timelineFps').value=String(next.fps);document.getElementById('timelineProject').value=next.projectId;renderTimeline();toast('EDL içe aktarıldı')}}catch(e){toast('EDL içe aktarılamadı: '+e.message)}finally{event.target.value=''}};reader.onerror=()=>{toast('EDL dosyası okunamadı');event.target.value=''};reader.readAsText(file)}
 function clearTimeline(){if(!confirm('Tüm klipler zaman çizelgesinden kaldırılsın mı? Medya dosyaları korunur.'))return;if(persistTimeline({...timelineState,clips:[],captions:[]})){renderTimeline();document.getElementById('timelinePreview').classList.add('hidden');if(timelinePreviewUrl)URL.revokeObjectURL(timelinePreviewUrl);timelinePreviewUrl=null;toast('Zaman çizelgesi temizlendi')}}
+
+async function runIphoneDiagnostics(){
+ const box=document.getElementById('iphoneDiagResults');if(!box)return;
+ box.innerHTML='<div class="mutedbox">Cihaz özellikleri kontrol ediliyor…</div>';
+ const rows=[];
+ const add=(name,ok,detail)=>rows.push({name,ok,detail});
+ const gpu=!!(navigator.gpu);
+ let adapter=false,gpuInfo='WebGPU erişimi yok';
+ if(gpu){try{const a=await navigator.gpu.requestAdapter();adapter=!!a;gpuInfo=adapter?'WebGPU adaptörü bulundu':'WebGPU API var ancak adaptör alınamadı'}catch(e){gpuInfo='WebGPU adaptörü başlatılamadı'}}
+ add('WebGPU / yerel GPU',adapter,gpuInfo);
+ add('Web Audio API',!!(window.AudioContext||window.webkitAudioContext),(window.AudioContext||window.webkitAudioContext)?'Ses üretimi ve efekt işleme API’si mevcut':'Ses API’si kullanılamıyor');
+ add('VideoEncoder / WebCodecs',typeof window.VideoEncoder==='function',typeof window.VideoEncoder==='function'?'Tarayıcı içi video kodlama API’si mevcut':'VideoEncoder API’si mevcut değil');
+ add('MediaRecorder',typeof window.MediaRecorder==='function',typeof window.MediaRecorder==='function'?'Tarayıcı içi kayıt API’si mevcut':'MediaRecorder mevcut değil');
+ let storage='Depolama bilgisi alınamadı';
+ try{if(navigator.storage?.estimate){const e=await navigator.storage.estimate();storage='Yaklaşık '+(e.quota?Math.round(e.quota/1024/1024)+' MB kota':'kota bilgisi yok')+'; kullanılan '+(e.usage?Math.round(e.usage/1024/1024)+' MB':'bilinmiyor')}}catch(e){}
+ add('Tarayıcı depolaması',!!navigator.storage?.estimate,storage);
+ add('Cihaz belleği göstergesi',!!navigator.deviceMemory,navigator.deviceMemory?String(navigator.deviceMemory)+' GB (tarayıcı bildirimi)':'Safari donanım belleği değerini paylaşmıyor');
+ add('Çekirdek sayısı göstergesi',!!navigator.hardwareConcurrency,navigator.hardwareConcurrency?String(navigator.hardwareConcurrency)+' mantıksal çekirdek':'Bilgi sunulmadı');
+ box.innerHTML=rows.map(r=>'<div class="mutedbox"><strong style="color:'+(r.ok?'#8df0c6':'#ffd58a')+'">'+(r.ok?'✓ ':'! ')+r.name+'</strong><div class="small" style="margin-top:4px">'+r.detail+'</div></div>').join('');
+ const status=document.getElementById('engineStatus');if(status)status.textContent='Test tamamlandı. Donanım API erişimi, üretken AI modelinin kesin çalışacağı anlamına gelmez; model uyumluluğu ayrıca doğrulanmalı.';
+}
 
 renderProjects();
 initSanPreferences();
