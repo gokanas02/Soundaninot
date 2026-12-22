@@ -372,7 +372,9 @@ input[type=range]{accent-color:#b477ff}
   <p class="small">Safari'nin yerel GPU, ses ve video işleme özelliklerini kontrol et. Bu test üretim yapmaz; hangi yerel özelliklerin kullanılabildiğini ölçer.</p>
   <button class="primary" onclick="runIphoneDiagnostics()">iPhone 16 Pro cihaz testini başlat</button>
   <div id="iphoneDiagResults" class="list" style="margin-top:12px" aria-live="polite"><div class="mutedbox">Test henüz çalıştırılmadı.</div></div>
-  <div class="engine-warning" style="margin-top:12px">Gerçekçi sınır: WebGPU erişimi, büyük görsel veya müzik modellerinin iPhone'da yeterli bellekle çalışacağı anlamına gelmez. Ağır video üretimi bu web uygulamasında şu an desteklenmiyor. Önce küçük modelleri gerçek cihazda doğrulayacağız.</div>
+  <div class="engine-warning" style="margin-top:12px"><strong>Düşük yük modu açık.</strong> Şu anda uygulama arka planda AI üretimi veya sürekli GPU işlemi başlatmaz. Ağır video üretimi ve büyük AI modelleri kapalıdır. Model dosyaları kendiliğinden indirilmez.</div>
+  <div class="mutedbox" style="margin-top:10px"><strong>Isı ve pil güvenliği:</strong> iOS, Safari web uygulamalarına cihaz sıcaklığını güvenilir biçimde okuma izni vermez. Bu nedenle uygulama sıcaklığı doğrudan ölçtüğünü iddia etmez. Uzun süreli GPU yükü oluşturmayacağız; telefon belirgin biçimde ısınırsa üretimi durdurup cihazı dinlendirin.</div>
+  <div class="mutedbox" style="margin-top:10px"><strong>Şu anki durum:</strong> Bu sürümde yerel AI üretimi etkin değil. Cihaz testi yalnızca tarayıcı API'lerini kontrol eder; test sırasında ağır model çalıştırılmaz.</div>
   <div class="small" style="margin-top:12px">Teknik dayanak: <a href="https://webkit.org/blog/17333/webkit-features-in-safari-26-0/" target="_blank" rel="noopener">WebKit · Safari 26 WebGPU</a> · <a href="https://github.com/microsoft/onnxruntime" target="_blank" rel="noopener">ONNX Runtime</a></div>
   <div class="small" id="engineStatus" role="status" aria-live="polite">Ücretli bağlantılar kapalı. iPhone yerel yetenek testi bekleniyor.</div>
  </div>
