@@ -416,7 +416,7 @@ function sanTranslateTextNode(node,lang){
  const original=SAN_I18N_ORIGINALS.get(node),trimmed=original.trim(),entry=SAN_I18N[trimmed];
  if(!entry){if(lang==='tr'&&node.nodeValue!==original)node.nodeValue=original;return}
  const translated=lang==='tr'?trimmed:(entry[lang]||trimmed);
- const leading=original.match(/^\\s*/)?.[0]||'',trailing=original.match(/\\s*$/)?.[0]||'';
+ const leading=original.match(/^\s*/)?.[0]||'',trailing=original.match(/\s*$/)?.[0]||'';
  const next=leading+translated+trailing;if(node.nodeValue!==next)node.nodeValue=next;
 }
 function sanTranslateElement(root,lang){
